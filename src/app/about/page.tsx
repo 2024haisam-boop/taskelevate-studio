@@ -2,28 +2,32 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { services } from "@/data/services";
+import { formatPrice, services } from "@/data/services";
 import { siteConfig } from "@/data/site-config";
+import { PlayChips } from "@/components/landing/PlayChips";
+import { StudioNotes } from "@/components/landing/StudioNotes";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 import { studioProcess } from "@/components/sections/ProcessSection";
 import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
+import { Testimonials } from "@/components/sections/Testimonials";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = pageMetadata({
-  title: "About the Studio",
+  title: "The Studio",
   description:
-    "Taskelevate Studios is a creative technology studio where strategy, design and engineering meet — SaaS animation, 3D, interactive web and video.",
+    "Taskelevate Studios is the production studio of Taskelevate: one team for SaaS animation, 3D product films, interactive websites and video editing — with a fixed quote before anything starts.",
   path: "/about",
 });
 
+// how we work — each one is something a client can hold us to
 const principles = [
-  { title: "Purpose before polish", text: "Every frame and interaction has to earn its place. If it doesn't help the story, it goes." },
-  { title: "Motion with meaning", text: "Animation guides attention and explains. It is never decoration for its own sake." },
-  { title: "Performance is design", text: "Fast, responsive and stable experiences are part of the craft — not an afterthought." },
-  { title: "Accessible by default", text: "Readable contrast, keyboard access and reduced-motion support are built in from the start." },
+  { title: "Built from your real product", text: "We animate your actual interface, model your actual product and cut your actual footage. No stock, no templates." },
+  { title: "One fixed price, agreed first", text: "You get one fixed quote with the scope written down before anything starts. Nothing begins until you say yes." },
+  { title: "Review at every stage", text: "Script, style frames, animation or build — you see each stage, so feedback lands early, where it's quickest to act on." },
+  { title: "Made for where it's watched", text: "Every export is cut for its channel: widescreen for your site, vertical for reels, square for feeds." },
 ];
 
 const tooling = [
@@ -39,32 +43,41 @@ export default function AboutPage() {
     <>
       <PageHero
         label="The studio"
-        headline={"WHERE CREATIVITY\nMEETS *ENGINEERING.*"}
+        headline={"ONE STUDIO FOR\nMOTION, 3D AND\nTHE *WEB.*"}
         headlineClassName="text-[clamp(2.25rem,9vw,8.5rem)] leading-[0.92] tracking-[-0.045em]"
-        description="Taskelevate Studios is the creative production studio of Taskelevate — built for brands that want motion, 3D and interactive work engineered to the same standard as it is designed."
+        description={
+          <>
+            Taskelevate Studios is the production studio of{" "}
+            <a href={siteConfig.parentBrand.url} target="_blank" rel="noopener noreferrer" className="text-fg underline underline-offset-4">
+              Taskelevate
+            </a>
+            . One team plans, designs and produces SaaS animation, 3D product films, interactive websites and video — so
+            your launch looks like it came from one place, because it did.
+          </>
+        }
       />
 
-      {/* Philosophy */}
-      <section aria-labelledby="philosophy" className="section-y border-t border-line">
+      {/* Mission */}
+      <section aria-labelledby="mission" className="section-y border-t border-line">
         <div className="container-x grid gap-10 lg:grid-cols-12">
-          <h2 id="philosophy" className="label-mono text-fg-3 lg:col-span-3 lg:pt-3" data-reveal suppressHydrationWarning>
-            Philosophy
+          <h2 id="mission" className="label-mono text-fg-3 lg:col-span-3 lg:pt-3" data-reveal suppressHydrationWarning>
+            Our mission
           </h2>
           <p className="font-display text-[clamp(1.45rem,3.1vw,2.75rem)] font-medium leading-[1.18] tracking-[-0.025em] text-fg lg:col-span-9" data-reveal suppressHydrationWarning>
-            We believe great creative work comes from the intersection of{" "}
-            <span className="text-violet-bright">strategy, design, and technology.</span>{" "}
+            People don&apos;t buy what they don&apos;t understand.{" "}
+            <span className="text-violet-bright">We make products understood — and wanted.</span>{" "}
             <span className="text-fg-2">
-              Every project is approached with a clear purpose: to create something memorable, functional, and beautifully
-              executed.
+              Animation explains the software, 3D shows the product, the website lets people explore it and the edit keeps
+              them watching. One team does all four.
             </span>
           </p>
         </div>
       </section>
 
-      {/* Disciplines */}
+      {/* Services */}
       <section aria-labelledby="disciplines-title" className="section-y border-t border-line bg-bg-2/40">
         <div className="container-x">
-          <SectionHeading id="disciplines-title" label="Core disciplines" headline={"FOUR CRAFTS.\nONE *STANDARD.*"} />
+          <SectionHeading id="disciplines-title" label="What we make" headline={"FOUR SERVICES.\nONE *TEAM.*"} />
           <ul className="mt-14 grid gap-4 md:grid-cols-2 lg:mt-20">
             {services.map((s, i) => (
               <li key={s.slug} data-reveal suppressHydrationWarning style={{ ["--reveal-delay" as string]: `${(i % 2) * 80}ms` }}>
@@ -77,14 +90,14 @@ export default function AboutPage() {
                     <span className="inline-flex size-12 items-center justify-center rounded-2xl border border-black/10 text-fg-2 transition-colors group-hover:text-violet-bright">
                       <ServiceIcon name={s.icon} className="size-5" />
                     </span>
-                    <span className="label-mono text-fg-3">{s.index}</span>
+                    <span className="label-mono text-fg-3">From {formatPrice(s.price.from)}</span>
                   </span>
                   <span>
                     <span className="flex items-center gap-2 font-display text-2xl font-semibold tracking-[-0.02em] text-fg md:text-3xl">
                       {s.label}
                       <ArrowUpRight className="size-5 text-fg-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" aria-hidden="true" />
                     </span>
-                    <span className="mt-3 block max-w-md text-[1rem] leading-relaxed text-fg-2">{s.rowDescription}</span>
+                    <span className="mt-3 block max-w-md text-[1rem] leading-relaxed text-fg-2">{s.outcome}</span>
                   </span>
                 </Link>
               </li>
@@ -93,10 +106,10 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Methodology */}
+      {/* How we work */}
       <section aria-labelledby="method-title" className="section-y border-t border-line">
         <div className="container-x">
-          <SectionHeading id="method-title" label="Design methodology" headline={"PRINCIPLES WE\nDESIGN *BY.*"} />
+          <SectionHeading id="method-title" label="How we work" headline={"WHAT YOU CAN\nHOLD US *TO.*"} />
           <ol className="mt-14 grid gap-px overflow-hidden rounded-[22px] border border-line bg-line md:grid-cols-2 lg:mt-20 lg:grid-cols-4">
             {principles.map((p, i) => (
               <li key={p.title} className="bg-bg p-7 md:p-8" data-reveal suppressHydrationWarning style={{ ["--reveal-delay" as string]: `${i * 70}ms` }}>
@@ -109,14 +122,14 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Production approach */}
+      {/* Process */}
       <section aria-labelledby="production-title" className="section-y border-t border-line bg-bg-2/40">
         <div className="container-x">
           <SectionHeading
             id="production-title"
-            label="Production approach"
-            headline={"FROM IDEA\nTO *IMPACT.*"}
-            description="A thoughtful creative process, from the first conversation to the final delivery."
+            label="The process"
+            headline={"FROM BRIEF\nTO *FILES.*"}
+            description="Four steps — and the price is fixed at the second one."
           />
           <div className="mt-16 md:mt-24">
             <ProcessTimeline steps={studioProcess} />
@@ -151,6 +164,13 @@ export default function AboutPage() {
           </div>
         </section>
       )}
+
+      {/* Client words (when supplied), the studio's own renders and experiments, and something to play with */}
+      <div className="shell flex flex-col gap-[clamp(88px,9vw,140px)] border-t border-line pb-[clamp(40px,4vw,64px)] pt-[clamp(72px,8vw,120px)]">
+        <Testimonials />
+        <StudioNotes />
+        <PlayChips />
+      </div>
 
       <ContactCTA location="about_cta" />
     </>

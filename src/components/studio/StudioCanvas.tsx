@@ -290,24 +290,29 @@ export function StudioCanvas() {
     const build = () => !disposed && figure.buildNext() && idle(build);
     idle(build);
 
-    // the brand mark, sampled from the official artwork
-    const logo = new Image();
-    logo.src = LOGO_SRC;
-    logo
-      .decode()
-      .then(() => {
-        if (disposed) return;
-        const c = document.createElement("canvas");
-        c.width = logo.naturalWidth;
-        c.height = logo.naturalHeight;
-        const g = c.getContext("2d", { willReadFrequently: true });
-        if (!g) return;
-        g.drawImage(logo, 0, 0);
-        const mark = sampleMark(g.getImageData(0, 0, c.width, c.height), figure.count);
-        if (mark) figure.setCustom("logo", mark.pos, mark.tint);
-        wake();
-      })
-      .catch(() => undefined);
+    // the brand mark, sampled from the official artwork — fetched only on a page that has a logo figure (the home
+    // hero), so other pages never download it
+    let logoAsked = false;
+    const loadLogo = () => {
+      logoAsked = true;
+      const logo = new Image();
+      logo.src = LOGO_SRC;
+      logo
+        .decode()
+        .then(() => {
+          if (disposed) return;
+          const c = document.createElement("canvas");
+          c.width = logo.naturalWidth;
+          c.height = logo.naturalHeight;
+          const g = c.getContext("2d", { willReadFrequently: true });
+          if (!g) return;
+          g.drawImage(logo, 0, 0);
+          const mark = sampleMark(g.getImageData(0, 0, c.width, c.height), figure.count);
+          if (mark) figure.setCustom("logo", mark.pos, mark.tint);
+          wake();
+        })
+        .catch(() => undefined);
+    };
 
     // ---- loop state
     const pose = { x: 0, y: 0, s: 1, spread: 0, reflect: 0, horizon: 0, alpha: 0, dust: 0, env: 0, tint: 0 };
@@ -358,6 +363,8 @@ export function StudioCanvas() {
     let anchors: HTMLElement[] = [];
     const rescan = () => {
       anchors = Array.from(document.querySelectorAll<HTMLElement>("[data-figure]"));
+      // (the hero's anchor changes shape as it steps — a reload mid-hero still needs the logo for step one)
+      if (!logoAsked && anchors.some((a) => a.dataset.figure === "logo" || a.classList.contains("hero-figure"))) loadLogo();
       wake();
     };
     rescanRef.current = rescan;

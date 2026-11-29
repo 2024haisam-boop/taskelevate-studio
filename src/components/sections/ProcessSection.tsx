@@ -1,12 +1,8 @@
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProcessTimeline } from "./ProcessTimeline";
+import { clientProcess } from "@/data/process";
 
-export const studioProcess = [
-  { title: "DISCOVER", description: "We understand your business, audience, objectives, and creative requirements." },
-  { title: "CONCEPT", description: "We establish the visual direction, narrative, and production approach." },
-  { title: "CREATE", description: "Our team develops, animates, refines, and tests the experience." },
-  { title: "DELIVER", description: "We finalize, optimize, and prepare your creative assets for launch." },
-];
+export const studioProcess = clientProcess.map((s) => ({ title: s.title.toUpperCase(), description: s.text }));
 
 /** SECTION 6 — Studio process (brief §13). */
 export function ProcessSection() {

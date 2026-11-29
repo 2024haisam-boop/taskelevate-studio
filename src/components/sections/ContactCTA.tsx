@@ -2,6 +2,7 @@ import { siteConfig } from "@/data/site-config";
 import { BookingLink } from "@/components/ui/BookingLink";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Headline } from "@/components/ui/Headline";
+import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
 
 interface Props {
   label?: string;
@@ -17,9 +18,9 @@ interface Props {
  * project pill (+ booking only when configured). The black footer follows right after.
  */
 export function ContactCTA({
-  label = "Next project",
-  headline = "LET'S CREATE\nSOMETHING\n*EXTRAORDINARY.*",
-  sentence = "Tell us what you're building. We'll help you explore what's possible.",
+  label = "Get a quote",
+  headline = "TELL US WHAT\nYOU'RE *MAKING.*",
+  sentence = "You'll get questions or one fixed price — and nothing starts until you say yes.",
   service,
   location = "home_cta",
 }: Props) {
@@ -37,10 +38,11 @@ export function ContactCTA({
             </a>
           )}
           <div className="mt-8 flex flex-wrap gap-2">
-            <ButtonLink href={contactHref} size="lg">
-              Start your project
+            <ButtonLink href={contactHref} variant="accent" size="lg">
+              Get a quote
             </ButtonLink>
-            <BookingLink location={location} />
+            <WhatsAppLink location={location} />
+            <BookingLink location={location} label="Book a call" />
           </div>
         </div>
       </div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { primaryNav } from "@/data/navigation";
+import { quoteHref, primaryNav } from "@/data/navigation";
 import { BrandLogo } from "./BrandLogo";
 import { MobileMenu } from "./MobileMenu";
 import { ServicesDropdown } from "./ServicesDropdown";
@@ -92,7 +92,7 @@ export function Navbar() {
                 </Link>
               </li>
             </ul>
-            <Link href={primaryNav.cta.href} className="nav-cta btn btn-primary btn-sm ml-1 max-sm:hidden" aria-current={isActive(primaryNav.cta.href) ? "page" : undefined}>
+            <Link href={quoteHref(pathname)} className="nav-cta btn btn-primary btn-sm ml-1 max-sm:hidden" aria-current={isActive(primaryNav.cta.href) ? "page" : undefined}>
               {primaryNav.cta.label}
             </Link>
             <button

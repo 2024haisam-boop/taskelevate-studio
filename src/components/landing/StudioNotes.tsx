@@ -18,7 +18,7 @@ const NOTES = [
 export function StudioNotes() {
   return (
     <section aria-labelledby="notes-title">
-      <SectionHead id="notes-title" title="Renders, experiments, and the things we’re obsessing over." action={<PillLink href="/about">Meet the studio</PillLink>} />
+      <SectionHead id="notes-title" title="Renders, experiments, and the things we’re obsessing over." eyebrow="From the studio" action={<PillLink href="/work">See the work</PillLink>} />
       <ul className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:mt-12 lg:grid-cols-4">
         {NOTES.map((n) => {
           const clip = getClip(n.clip);

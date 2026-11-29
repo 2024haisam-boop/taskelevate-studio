@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, type RefObject } from "react";
 import { ArrowUpRight, CalendarDays } from "lucide-react";
-import { primaryNav, serviceLinks } from "@/data/navigation";
+import { quoteHref, primaryNav, serviceLinks } from "@/data/navigation";
 import { siteConfig } from "@/data/site-config";
 import { track } from "@/lib/analytics/track";
 import { cn } from "@/lib/utils/cn";
@@ -109,7 +109,7 @@ export function MobileMenu({ open, onClose, buttonRef, pathname }: Props) {
               ))}
             </ul>
             <div className="mt-6 flex flex-wrap gap-2">
-              <Link href={primaryNav.cta.href} onClick={onClose} className="btn btn-primary btn-lg">
+              <Link href={quoteHref(pathname)} onClick={onClose} className="btn btn-primary btn-lg">
                 {primaryNav.cta.label} <span aria-hidden="true">↳</span>
               </Link>
               {siteConfig.bookingUrl && (

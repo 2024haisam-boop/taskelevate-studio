@@ -21,6 +21,19 @@ export interface ServiceFaq {
   answer: string;
 }
 
+export interface ServicePrice {
+  /** USD — the lowest price we quote, for the smallest scope */
+  from: number;
+  /** What that price buys, always shown beside it so bigger projects aren't anchored to it */
+  scope: string;
+}
+
+/** A buyer's problem, in their words, and what we do about it */
+export interface ServiceProblem {
+  problem: string;
+  answer: string;
+}
+
 export interface Service {
   slug: ServiceSlug;
   href: `/services/${ServiceSlug}`;
@@ -39,9 +52,20 @@ export interface Service {
   projectCategory: ProjectCategory;
   /** Value pre-selected in the contact form when arriving from this service */
   inquiryValue: InquiryService;
+  /** Starting price (supplied by the studio — never estimate) */
+  price: ServicePrice;
+  /** One line on what the client gets out of it (home service doors, hero steps) */
+  outcome: string;
+  /** Project slug whose film is the service page's hero (the web page shows the live configurator instead) */
+  heroWork?: string;
   page: {
     headline: string;
     subheading: string;
+    /** Who this page is for, in one sentence */
+    forWho: string;
+    problems: ServiceProblem[];
+    /** What the starting price covers — kept to what's true for every project; the rest is fixed in the quote */
+    starter: string[];
     metaTitle: string;
     metaDescription: string;
     intro: string[];
@@ -76,13 +100,36 @@ export const services: Service[] = [
     visual: "saas",
     projectCategory: "saas-animation",
     inquiryValue: "SaaS Animation",
+    price: { from: 350, scope: "30-second animation" },
+    outcome: "Your product explained in 30 seconds — rebuilt from your real interface.",
+    heroWork: "saas-animation-films",
     page: {
-      headline: "MAKE COMPLEX\nLOOK *SIMPLE.*",
+      headline: "Your product,\nexplained in *30 seconds.*",
       subheading:
-        "Premium SaaS explainers, UI animations, and product stories that help audiences understand what makes your software valuable.",
-      metaTitle: "SaaS Animation & Product Explainer Videos",
+        "Animated explainers, feature clips and launch films rebuilt from your real interface — so people understand your product before they scroll away.",
+      forWho: "For SaaS founders, product marketers and startup teams with a launch, a landing page or a sales deck that has to land.",
+      problems: [
+        {
+          problem: "Your demo is a screen recording.",
+          answer: "We rebuild your interface as clean animation — sharp on every screen, on-brand, and focused on the moment that matters.",
+        },
+        {
+          problem: "People don't get it in the first ten seconds.",
+          answer: "We script around the one idea your product must land, then show it: the problem, the moment of clarity, the result.",
+        },
+        {
+          problem: "Every channel needs a different cut.",
+          answer: "One production, delivered as widescreen, vertical and square versions for your site, ads, Instagram and LinkedIn.",
+        },
+      ],
+      starter: [
+        "A 30-second animated film about your product",
+        "Rebuilt from your real UI — Figma, screenshots or a demo account",
+        "Scope, formats and review rounds fixed in your quote",
+      ],
+      metaTitle: "SaaS Animation & Explainer Videos — from $350",
       metaDescription:
-        "Premium SaaS explainer videos, feature animations, launch films and UI motion design by Taskelevate Studios.",
+        "SaaS explainer videos, feature animations and launch films rebuilt from your real UI. 30-second animations from $350, with a fixed quote before we start.",
       intro: [
         "Software is abstract. Your audience can't touch it, and a screen recording rarely shows why it matters. We translate products into motion: the problem, the moment of clarity, and the interface doing exactly what it promises.",
         "Every piece starts from your real product — its UI, its language, its edge — and is rebuilt as clean, precise animation that works on a landing page, in a launch thread, inside onboarding, or on a sales call.",
@@ -103,6 +150,16 @@ export const services: Service[] = [
         { title: "Delivery", description: "Final masters and channel-specific cutdowns, optimised and ready to publish." },
       ],
       faqs: [
+        {
+          question: "How much does a SaaS animation cost?",
+          answer:
+            "A 30-second animation starts at $350. Longer explainers, launch films and series are quoted per project, depending on length, complexity and the versions you need. You get a fixed quote before any work begins.",
+        },
+        {
+          question: "How many revisions do we get?",
+          answer:
+            "Review rounds are agreed in your quote and happen at each stage — script, style frames and animation — so changes land where they're quickest to make.",
+        },
         {
           question: "Do you need access to our product?",
           answer:
@@ -140,13 +197,36 @@ export const services: Service[] = [
     visual: "product",
     projectCategory: "3d-animation",
     inquiryValue: "3D Product Animation",
+    price: { from: 350, scope: "short product animation" },
+    outcome: "Product films and renders that make people want to hold it.",
+    heroWork: "product-hero-film",
     page: {
-      headline: "REALISM.\n*REIMAGINED.*",
+      headline: "Make people want\nto *hold it.*",
       subheading:
-        "Cinematic 3D product visuals, precise materials, and compelling motion for brands that want to stand apart.",
-      metaTitle: "3D Product Animation & Blender Visualisation",
+        "Blender product animation and photoreal renders for launches, product pages and ads — modelled from your CAD files, photos or a sample.",
+      forWho: "For product brands, e-commerce stores and hardware startups launching something people should see properly before they buy.",
+      problems: [
+        {
+          problem: "Photoshoots are slow and expensive to redo.",
+          answer: "Once your product is in 3D, every new angle, colour or shot is a render — not another shoot.",
+        },
+        {
+          problem: "Photos can't show how it works.",
+          answer: "Exploded views and cutaways show what's inside and why it's better, in a few seconds of film.",
+        },
+        {
+          problem: "You need assets for every channel.",
+          answer: "A hero film, stills for your store, vertical cuts for ads — and models ready for an interactive website.",
+        },
+      ],
+      starter: [
+        "A short 3D animation of your product",
+        "Modelled from your CAD files, photos or a physical sample",
+        "Shots, length and formats fixed in your quote",
+      ],
+      metaTitle: "3D Product Animation & Blender Renders — from $350",
       metaDescription:
-        "Cinematic Blender product animation, 3D visualisation, product commercials and brand visuals by Taskelevate Studios.",
+        "Blender product animation, photoreal renders, exploded views and product commercials. Short product animations from $350, with a fixed quote before we start.",
       intro: [
         "A product film should feel like holding the product. We model, light and animate with physical accuracy — real materials, believable reflections, deliberate camera work — so every surface reads exactly as it should.",
         "Because everything is built in 3D, one production keeps paying off: hero films, stills for your store, exploded views for features, and assets your web team can reuse in real time.",
@@ -167,6 +247,11 @@ export const services: Service[] = [
         { title: "Delivery", description: "Masters, cutdowns and stills — plus models prepared for any real-time use." },
       ],
       faqs: [
+        {
+          question: "How much does 3D product animation cost?",
+          answer:
+            "Short product animations start at $350. The price depends on how detailed the product is, how many shots you need and the final length — you get a fixed quote before we start.",
+        },
         {
           question: "What do you need from us to start?",
           answer:
@@ -204,13 +289,35 @@ export const services: Service[] = [
     visual: "web",
     projectCategory: "web-experiences",
     inquiryValue: "Interactive Website",
+    price: { from: 1447, scope: "interactive website" },
+    outcome: "Websites people explore — 3D, interactive and fast on every phone.",
     page: {
-      headline: "THE WEB,\n*REINVENTED.*",
+      headline: "A website people\nwant to *play with.*",
       subheading:
-        "Immersive, responsive websites that combine outstanding design with meaningful real-time interaction.",
-      metaTitle: "Interactive 3D Websites & Creative Development",
+        "Interactive 3D websites, product configurators and scroll stories — designed and engineered by one team, and built to stay fast on every phone.",
+      forWho: "For brands launching a product, founders who need a site that stands out, and teams whose site looks like everyone else's.",
+      problems: [
+        {
+          problem: "Your site looks like every template.",
+          answer: "We design and build it from scratch — layout, motion and interaction made for your product, not a theme.",
+        },
+        {
+          problem: "Visitors skim and leave.",
+          answer: "Interaction gives them a reason to stay: products they can turn, configure and explore — like the live demo on this page.",
+        },
+        {
+          problem: "3D sites are slow.",
+          answer: "3D loads only when it's needed and adapts to the device, so the rest of the site stays quick on any phone.",
+        },
+      ],
+      starter: [
+        "A custom interactive website — no template",
+        "Designed and built by one team",
+        "Pages, 3D and features fixed in your quote",
+      ],
+      metaTitle: "Interactive 3D Websites & WebGL — from $1,447",
       metaDescription:
-        "Interactive websites, WebGL experiences, 3D product showcases and creative development by Taskelevate Studios.",
+        "Interactive 3D websites, product configurators and WebGL experiences, designed and built by one team. From $1,447, with a fixed quote before we start.",
       intro: [
         "Most websites are read. The best ones are explored. We design and engineer sites where interaction carries the story — products you can turn, interfaces that respond, and scroll sequences that reveal rather than decorate.",
         "Performance is part of the design. Every experience is built to be fast, accessible and fully responsive, with graceful fallbacks so the message lands on every device.",
@@ -231,6 +338,11 @@ export const services: Service[] = [
         { title: "Launch", description: "Deployment, analytics and a handover your team can run with." },
       ],
       faqs: [
+        {
+          question: "How much does an interactive website cost?",
+          answer:
+            "Interactive websites start at $1,447. The price depends on the number of pages, how much 3D and custom interaction you need, and your content — you get a fixed quote before we start.",
+        },
         {
           question: "Will a 3D website be slow?",
           answer:
@@ -269,13 +381,36 @@ export const services: Service[] = [
     visual: "edit",
     projectCategory: "video-editing",
     inquiryValue: "Video Editing",
+    price: { from: 50, scope: "short-form edit" },
+    outcome: "Edits that keep people watching — short-form, talking-head and ads.",
+    heroWork: "founder-story-edit",
     page: {
-      headline: "EVERY FRAME\n*MATTERS.*",
+      headline: "Keep them watching\nto the *last second.*",
       subheading:
-        "Thoughtful long-form editing, short-form content, and brand videos crafted for clarity, pacing, and impact.",
-      metaTitle: "Video Editing — Long-form, Talking-head & Commercial",
+        "Short-form, talking-head, long-form and commercial editing — with captions, motion graphics and sound, exported for every platform.",
+      forWho: "For creators, founders and brands posting every week who need edits that look premium every time.",
+      problems: [
+        {
+          problem: "Viewers swipe away in the first second.",
+          answer: "We cut for the hook: the strongest moment first, pacing that never sags, captions for everyone watching with the sound off.",
+        },
+        {
+          problem: "Hours of footage, no story.",
+          answer: "We find the story in your footage, lock the structure, then tighten every beat.",
+        },
+        {
+          problem: "Every platform wants a different format.",
+          answer: "Each export is made for where it's watched — YouTube, Instagram, TikTok, LinkedIn or ads.",
+        },
+      ],
+      starter: [
+        "A short-form edit for reels, shorts or TikTok",
+        "Cut for the hook, paced for the platform",
+        "Extras and turnaround agreed in your quote",
+      ],
+      metaTitle: "Video Editing — Short-form, Talking-head & Ads — from $50",
       metaDescription:
-        "Long-form, talking-head, short-form and commercial video editing with motion graphics by Taskelevate Studios.",
+        "Short-form, talking-head, long-form and commercial video editing with captions and motion graphics. Short-form edits from $50, with a fixed quote first.",
       intro: [
         "Editing is where a video finds its rhythm. We shape raw footage into something people actually finish watching — tight structure, deliberate pacing, clean sound and graphics that clarify instead of distract.",
         "From long-form interviews to short-form social and commercial spots, every edit is built around the platform it lives on and the action you want viewers to take.",
@@ -296,6 +431,11 @@ export const services: Service[] = [
         { title: "Delivery", description: "Final files, named and organised, ready to publish." },
       ],
       faqs: [
+        {
+          question: "How much does video editing cost?",
+          answer:
+            "Short-form edits start at $50 per video. Long-form, talking-head and commercial edits are quoted on length and finishing, and regular content can be planned as an ongoing package. You always get a fixed quote first.",
+        },
         {
           question: "How do we send footage?",
           answer:
@@ -326,6 +466,11 @@ export function getService(slug: ServiceSlug): Service {
   const service = services.find((s) => s.slug === slug);
   if (!service) throw new Error(`Unknown service: ${slug}`);
   return service;
+}
+
+/** "$1,447" */
+export function formatPrice(usd: number): string {
+  return `$${usd.toLocaleString("en-US")}`;
 }
 
 export function getServiceByInquiryParam(param: string | null | undefined): Service | undefined {

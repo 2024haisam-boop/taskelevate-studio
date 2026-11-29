@@ -27,10 +27,11 @@ Minimum for a fully working launch:
 | Variable | Value |
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | `https://studio.taskelevate.com` |
-| `RESEND_API_KEY` | from resend.com → API keys (server-only) |
-| `CONTACT_TO_EMAIL` | the inbox that should receive inquiries |
-| `CONTACT_FROM_EMAIL` | e.g. `Taskelevate Studios <studio@taskelevate.com>` (domain verified in Resend) |
+| `RESEND_API_KEY` | from resend.com → API keys (server-only) — the only variable the form needs (see §5) |
+| `CONTACT_TO_EMAIL` | optional — default `taskelevate@gmail.com` |
+| `CONTACT_FROM_EMAIL` | optional — default `Taskelevate Studios <onboarding@resend.dev>`; after verifying a domain, e.g. `Taskelevate Studios <studio@taskelevate.com>` |
 | `NEXT_PUBLIC_BOOKING_URL` | your real Calendly link (optional — button hidden if empty) |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | WhatsApp number with country code, e.g. `+92 300 1234567` — WhatsApp buttons, the phone CTA bar, and the form's fallback when Resend isn't set |
 | `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_INSTAGRAM_URL`, `NEXT_PUBLIC_LINKEDIN_URL` | optional |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | recommended: shared rate limit across serverless instances |
 
@@ -66,11 +67,23 @@ Vercel's CA, e.g. add `0 issue "letsencrypt.org"` (keep existing CAA entries).
 
 ## 5. Email delivery (Resend)
 
+Inquiries land in **taskelevate@gmail.com** (the default `CONTACT_TO_EMAIL`).
+
+**Quick start (no DNS):**
+1. Sign up at resend.com **with taskelevate@gmail.com** and confirm the email. Resend's shared sender
+   (`onboarding@resend.dev`, the default `CONTACT_FROM_EMAIL`) only delivers to the account's own address, so the
+   account email and the receiving inbox must be the same.
+2. Resend → API Keys → Create (permission "Sending access") → copy the key (`re_…`).
+3. Vercel → Settings → Environment Variables → `RESEND_API_KEY` = the key, for Production (and Preview) → Save.
+4. Vercel → Deployments → latest → ⋯ → **Redeploy** (the form's "available" state is decided at build time).
+5. Test: submit the form on production; the email arrives in Gmail with Reply-To set to the visitor (check Spam the
+   first time and mark it "Not spam").
+
+**Later — your own sender (better deliverability, any inbox):**
 1. resend.com → Domains → Add `taskelevate.com` (or a sending subdomain such as `mail.taskelevate.com`).
 2. Add the DKIM/SPF records Resend displays. Resend uses its own sub-hosts (e.g. `resend._domainkey`, `send`) so the
    existing MX records for your mailbox are not affected — do **not** edit the apex MX.
 3. Once verified, set `CONTACT_FROM_EMAIL` to an address on that domain and redeploy.
-4. Test: submit the form on production; the email arrives with Reply-To set to the visitor.
 
 ## 6. Post-launch checklist
 

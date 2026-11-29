@@ -41,7 +41,6 @@ function aspectFor(p: Project, slot: number) {
 export function WorkGrid() {
   return (
     <div>
-      <h2 className="sr-only">Selected work</h2>
       <ul className="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-flow-row-dense md:grid-cols-12 md:gap-y-14">
         {projects.map((p, i) => {
           const l = slotFor(i, projects.length);
@@ -90,9 +89,9 @@ export function WorkGrid() {
             <div className="flex h-full min-h-[280px] flex-col justify-between gap-10 rounded-[var(--radius-card)] bg-lilac p-6 md:p-8">
               <p className="label-mono text-fg-2">Next up</p>
               <div>
-                <p className="max-w-[24ch] font-display text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.025em] text-fg">Have a launch coming up? Let’s make it the one people remember.</p>
+                <p className="max-w-[24ch] font-display text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.025em] text-fg">Have a launch coming up? Tell us about it — you’ll get a fixed quote.</p>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <PillLink href="/contact">Start a project</PillLink>
+                  <PillLink href="/contact">Get a quote</PillLink>
                 </div>
               </div>
             </div>

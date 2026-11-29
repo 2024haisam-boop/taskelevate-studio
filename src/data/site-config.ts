@@ -22,6 +22,13 @@ function readEmail(value: string | undefined): string | null {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
 }
 
+/** WhatsApp number in international form, digits only ("+92 300 1234567" → "923001234567"). */
+function readWhatsApp(value: string | undefined): string | null {
+  if (!value) return null;
+  const digits = value.replace(/[^\d]/g, "");
+  return digits.length >= 8 && digits.length <= 15 ? digits : null;
+}
+
 export type AnalyticsProvider = "none" | "plausible" | "ga4";
 
 function readAnalyticsProvider(value: string | undefined): AnalyticsProvider {
@@ -40,7 +47,7 @@ export const siteConfig = {
   url: siteUrl,
   tagline: "CRAFTING THE UNEXPECTED.",
   description:
-    "Taskelevate Studios creates premium SaaS animations, cinematic 3D visuals, interactive websites, and professional video content for ambitious brands.",
+    "SaaS animation, 3D product films, interactive websites and video editing — from one studio, with a fixed quote before anything starts. SaaS animation from $350, video editing from $50.",
   footerDescription: "Creative technology, motion, and digital experiences.",
   locale: "en_US",
 
@@ -49,6 +56,9 @@ export const siteConfig = {
 
   /** Public contact email. Email links render ONLY when set. */
   contactEmail: readEmail(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
+
+  /** WhatsApp number (digits). "Chat on WhatsApp" buttons render ONLY when set. */
+  whatsapp: readWhatsApp(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER),
 
   /** Social profiles. Each link renders ONLY when its URL is set. */
   social: {
@@ -97,3 +107,9 @@ export interface ClientReference {
 }
 
 export type SiteConfig = typeof siteConfig;
+
+/** A wa.me chat link with a pre-filled first message, or null when no number is configured. */
+export function whatsappHref(text: string): string | null {
+  if (!siteConfig.whatsapp) return null;
+  return `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(text)}`;
+}

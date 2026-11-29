@@ -10,7 +10,7 @@ export function PlayChips() {
         eyebrow="What we make"
         id="play-title"
         title="Motion, 3D, websites and video. Go on — pick one up and throw it."
-        action={<PillLink href="/contact">Start a project</PillLink>}
+        action={<PillLink href="/contact">Get a quote</PillLink>}
       />
       <PhysicsChips className="mt-10 border-0 bg-bg-2 md:mt-12" />
     </section>

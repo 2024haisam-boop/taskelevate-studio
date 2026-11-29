@@ -17,9 +17,9 @@ import { deviceTier } from "@/lib/device";
    Without WebGL it falls back to the studio clips. */
 
 const HUD = [
-  { mode: "Input", line: "Gathering the brief" },
-  { mode: "Wireframe", line: "Sketching the form" },
-  { mode: "Render", line: "Light, material, motion" },
+  { mode: "Input", line: "Your brief" },
+  { mode: "Wireframe", line: "Scope · one fixed price" },
+  { mode: "Render", line: "You review every stage" },
   { mode: "Export", line: "16:9 · 1:1 · 9:16" },
 ];
 const FALLBACK_CLIPS = ["saas-dashboard", "motion-comp", "product-scan", "edit-timeline"];

@@ -4,6 +4,11 @@ import { footerNav } from "@/data/navigation";
 import { siteConfig } from "@/data/site-config";
 import { FooterReveal } from "./FooterReveal";
 import logoDark from "../../../public/brand/taskelevate-logo-dark.png";
+import { formatPrice, getService } from "@/data/services";
+import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
+
+const from = (slug: Parameters<typeof getService>[0]) => formatPrice(getService(slug).price.from);
+const PRICE_LINE = `SaaS animation and 3D from ${from("saas-animation")}, video editing from ${from("video-editing")}, interactive websites from ${from("interactive-websites")}.`;
 
 const linkClass = "group inline-flex min-h-8 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-[0.8125rem] uppercase tracking-[0.01em] text-fg transition-colors hover:text-violet-bright";
 
@@ -24,16 +29,19 @@ export function Footer() {
           <div className="lg:col-span-6">
             <p className="tag-pill">Get in touch</p>
             <p className="mt-6 font-display text-[clamp(3rem,1.4rem+5.6vw,7rem)] uppercase leading-[0.9]">
-              <span className="normal-case italic">Let&rsquo;s</span> explore
+              <span className="normal-case italic">Got</span> something
               <br />
               <span aria-hidden="true" className="mr-[0.3em] align-[0.25em] font-sans text-[0.4em] normal-case">
                 ↳
               </span>
-              what&rsquo;s next
+              to launch?
             </p>
-            <Link href="/contact" className="btn btn-primary mt-9">
-              Start a project <span aria-hidden="true" className="btn-arrow">↳</span>
-            </Link>
+            <div className="mt-9 flex flex-wrap gap-2">
+              <Link href="/contact" className="btn btn-primary">
+                Get a quote <span aria-hidden="true" className="btn-arrow">↳</span>
+              </Link>
+              <WhatsAppLink location="footer" variant="primary" size="md" />
+            </div>
             {siteConfig.contactEmail && (
               <a href={`mailto:${siteConfig.contactEmail}`} className="mt-5 block w-fit font-mono text-sm uppercase text-fg-2 underline-offset-4 hover:text-fg hover:underline">
                 {siteConfig.contactEmail}
@@ -43,7 +51,7 @@ export function Footer() {
 
           <div className="lg:col-span-6">
             <p className="max-w-[46ch] font-mono text-[0.8125rem] uppercase leading-[1.45] text-fg-2">
-              Tell us what you&rsquo;re launching — we&rsquo;ll help you make it the one people remember.
+              Send a brief, get one fixed price. {PRICE_LINE}
             </p>
             <nav aria-label="Footer" className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
               {footerNav.map((column) => (

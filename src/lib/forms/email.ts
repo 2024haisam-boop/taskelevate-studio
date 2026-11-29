@@ -10,6 +10,7 @@ export function buildInquiryEmail(p: InquiryPayload, meta: { receivedAt: string;
   const rows: [string, string | undefined][] = [
     ["Name", p.name],
     ["Email", p.email],
+    ["WhatsApp / phone", p.phone || undefined],
     ["Company / Brand", p.company || undefined],
     ["Service", p.service],
     ["Budget", p.budget || undefined],

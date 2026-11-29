@@ -3,32 +3,43 @@ import { Mail } from "lucide-react";
 import { siteConfig } from "@/data/site-config";
 import { ProjectInquiryForm } from "@/components/forms/ProjectInquiryForm";
 import { BookingLink } from "@/components/ui/BookingLink";
+import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
+import { formatPrice, getService } from "@/data/services";
 import { PageHero } from "@/components/ui/PageHero";
 import { isDeliveryConfigured } from "@/lib/forms/delivery";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Start a Project",
+  title: "Get a Quote",
   description:
-    "Tell Taskelevate Studios about your SaaS animation, 3D product animation, interactive website or video editing project.",
+    "Get a fixed quote for SaaS animation, 3D product animation, an interactive website or video editing. Starting prices from $50; nothing starts until you say yes.",
   path: "/contact",
 });
 
 const steps = [
-  { title: "We read your brief", text: "Every inquiry is reviewed by the people who would work on it." },
-  { title: "We reply by email", text: "With questions, first thoughts, or an invitation to a short discovery call." },
-  { title: "You get a clear proposal", text: "Scope, approach, timeline and investment — agreed before anything starts." },
+  { title: "We read your brief", text: "Every inquiry is read by the people who would work on it." },
+  { title: "You get questions or a fixed quote", text: "Scope, timeline and one fixed price — written down, before anything starts." },
+  { title: "You decide", text: "Nothing starts until you say yes. If we're not the right fit, we'll say so." },
 ];
+
+const from = (slug: Parameters<typeof getService>[0]) => formatPrice(getService(slug).price.from);
 
 export default function ContactPage() {
   const deliveryAvailable = isDeliveryConfigured();
   return (
     <>
       <PageHero
-        label="Contact / New project"
-        headline={"TELL US\nWHAT'S *NEXT.*"}
-        description="Share your idea, challenge, or upcoming project. We'll take it from there."
-      />
+        label="Get a quote"
+        headline={"TELL US WHAT\nYOU'RE *MAKING.*"}
+        description={`SaaS animation and 3D from ${from("saas-animation")}, video editing from ${from("video-editing")}, interactive websites from ${from("interactive-websites")}. Send a brief and you'll get one fixed price.`}
+      >
+        {(siteConfig.whatsapp || siteConfig.bookingUrl) && (
+          <>
+            <WhatsAppLink location="contact_hero" />
+            <BookingLink location="contact_hero" label="Book a call" />
+          </>
+        )}
+      </PageHero>
       <section aria-label="Project inquiry" className="pb-[clamp(72px,10vw,152px)]">
         <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-10">
           <aside className="order-2 lg:order-1 lg:col-span-4">

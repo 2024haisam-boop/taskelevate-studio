@@ -92,8 +92,10 @@ taskelevate studio/
 7. **Attribution in `sessionStorage`** (UTM params + landing path, first-touch per session, no cookies, no PII).
 8. **Analytics provider-agnostic `track()`**: `none` (default, dev console), `plausible` (cookie-less), `ga4`
    (loads only after consent banner acceptance).
-9. **Contact delivery**: Resend via server route. Missing env vars → API returns 503 `delivery_unavailable`
-   and the page shows an upfront notice + email/booking fallbacks when configured. Never fakes success.
+9. **Contact delivery**: Resend via server route; inquiries go to taskelevate@gmail.com by default (sender defaults to
+   Resend's `onboarding@resend.dev`, so the Resend account must be that Gmail). No `RESEND_API_KEY` → API returns 503
+   `delivery_unavailable` and the page shows an upfront notice + email/booking fallbacks when configured. Never
+   fakes success.
 10. **Rate limiting**: in-memory sliding window by default; Upstash Redis REST if `UPSTASH_*` env vars set.
 11. **Faux-italic emphasis**: Space Grotesk has no italic; we use synthesized oblique (`font-synthesis: style`).
 13. **Startup JS diet (measured with Lighthouse):** three.js is prefetched only after the visitor's first interaction;
@@ -128,6 +130,17 @@ taskelevate studio/
     dark media panels via `.theme-dark`. Headline content stays in CAPS in data files; `toSentenceCase` renders it.
 26. **Never clone third-party assets** — reference sites are studied for layout/motion only; copy, images, code and
     commercial fonts are our own or free substitutes (Messina Sans → Inter Tight + JetBrains Mono).
+27. **Conversion pass (2026-11-04, client request: "the goal is leads and clients confident enough to pay").** Every
+    page is ordered the way a buyer decides: offer + price → real work → their problem → price → process → questions
+    → a way to ask, right there. Mission line: "People don't buy what they don't understand — we make products
+    understood and wanted." Starting prices (from the studio, `services.ts → price`): SaaS $350 (30-second animation),
+    3D $350, interactive website $1,447, video editing $50 — always shown WITH their scope. Contact: WhatsApp
+    (`NEXT_PUBLIC_WHATSAPP_NUMBER`), booking link, email form; without Resend the form hands the brief to WhatsApp /
+    the mail app instead of a dead end. Brand only (no people). Testimonials: real quotes from clients of the partner
+    production team, supplied by the studio, headed "From clients of our production team" (`data/testimonials.ts`).
+    Service pages are standalone sales pages (send in DMs/ads; short links `/saas` `/3d` `/web` `/video` `/quote`) with
+    their own link-preview images. The 6-step hero stays, with a quote button on every step, the step's service +
+    price, and a skip. Play sections (chips, studio renders) moved to /about.
 12. **Location:** originally built in `Desktop/…/taskelevate studio/`; **moved to `~/Developer/taskelevate-studio` on
     2026-10-22** because iCloud Drive (Desktop sync + Optimize Mac Storage, disk 92% full) offloaded the files and the
     dev server hung reading cloud placeholders. Package name `taskelevate-studios`. `turbopack.root` /
@@ -170,9 +183,9 @@ All exact headline/body copy is in `docs/BRIEF.md` §08–§20. Content data fil
 | Var | Purpose | Required |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | Canonical origin (`https://studio.taskelevate.com`) | yes (has default) |
-| `RESEND_API_KEY` | Email delivery | for form delivery |
-| `CONTACT_TO_EMAIL` | Inbox receiving inquiries | for form delivery |
-| `CONTACT_FROM_EMAIL` | Verified sender (e.g. `Studio <studio@taskelevate.com>`) | for form delivery |
+| `RESEND_API_KEY` | Email delivery (the only one the form needs) | for form delivery |
+| `CONTACT_TO_EMAIL` | Inbox receiving inquiries (default `taskelevate@gmail.com`) | optional |
+| `CONTACT_FROM_EMAIL` | Sender (default `onboarding@resend.dev` — Resend account must be taskelevate@gmail.com; later `Studio <studio@taskelevate.com>` on a verified domain) | optional |
 | `NEXT_PUBLIC_BOOKING_URL` | Real Calendly link — Book-a-call buttons hidden when absent | optional |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Public email shown in footer/fallbacks | optional |
 | `NEXT_PUBLIC_INSTAGRAM_URL` / `NEXT_PUBLIC_LINKEDIN_URL` | Footer social links | optional |

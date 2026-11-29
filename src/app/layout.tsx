@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Instrument_Sans, Instrument_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 import { siteConfig } from "@/data/site-config";
+import { MobileCtaBar } from "@/components/layout/MobileCtaBar";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Preloader } from "@/components/landing/Preloader";
@@ -82,7 +83,7 @@ function organizationJsonLd() {
     url: siteConfig.url,
     logo: `${siteConfig.url}/brand/taskelevate-icon.png`,
     description: siteConfig.description,
-    slogan: "Crafting the unexpected.",
+    slogan: "We make products understood — and wanted.",
     parentOrganization: {
       "@type": "Organization",
       name: siteConfig.parentBrand.name,
@@ -131,6 +132,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div aria-hidden="true" data-sheet-end="" />
         </main>
         <Footer />
+        <MobileCtaBar />
         {/* Before first paint: anything already in the viewport is shown immediately (no fade) and never waits
             for hydration — protects LCP. Re-checked when web fonts finish loading, since the swap can shift
             layout. Only content further down the page animates in on scroll. */}

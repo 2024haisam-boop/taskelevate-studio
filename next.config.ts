@@ -23,6 +23,16 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // short links for Instagram bios, DMs and ads (query strings such as UTM tags are passed through)
+  async redirects() {
+    return [
+      { source: "/saas", destination: "/services/saas-animation", permanent: false },
+      { source: "/3d", destination: "/services/3d-animation", permanent: false },
+      { source: "/web", destination: "/services/interactive-websites", permanent: false },
+      { source: "/video", destination: "/services/video-editing", permanent: false },
+      { source: "/quote", destination: "/contact", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

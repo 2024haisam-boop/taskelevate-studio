@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { formatPrice, getService, type ServiceSlug } from "@/data/services";
 import { decodeTo, prepareDecode } from "@/lib/animations/decode";
 import { HeroCopyGL, type CopyDraw } from "@/lib/gl/heroCopy";
 import { deviceTier } from "@/lib/device";
@@ -9,13 +11,13 @@ type Pos = "bottom" | "left" | "right";
 
 /* One block per phase; sentences are our own service descriptions. Each phase gives the studio figure a shape and
    a place on screen (opposite the copy); the last is a ring the camera flies through. */
-const PHASES: { shape: string; pos: Pos; pill: string; sentence: string; word: string; line: string }[] = [
-  { shape: "logo", pos: "bottom", pill: "Taskelevate Studios", sentence: "The creative arm of Taskelevate — animation, 3D, websites and video under one roof", word: "We", line: "Craft the unexpected" },
-  { shape: "knot", pos: "left", pill: "SaaS animation", sentence: "Turn complex software into clear, compelling stories through sophisticated motion design", word: "Motion", line: "That makes products make sense" },
-  { shape: "cube", pos: "right", pill: "3D animation", sentence: "Bring products and ideas to life through cinematic lighting, materials and motion", word: "Products", line: "In light, material and motion" },
-  { shape: "wave", pos: "bottom", pill: "Interactive websites", sentence: "Transform conventional websites into memorable, responsive digital experiences", word: "Websites", line: "People want to play with" },
-  { shape: "play", pos: "left", pill: "Video editing", sentence: "Polished video content designed to capture attention and communicate clearly", word: "Stories", line: "That hold attention" },
-  { shape: "ring", pos: "bottom", pill: "Next", sentence: "Keep scrolling — this is where it starts", word: "Step", line: "Inside the studio" },
+const PHASES: { shape: string; pos: Pos; pill: string; sentence: string; word: string; line: string; service?: ServiceSlug }[] = [
+  { shape: "logo", pos: "bottom", pill: "Taskelevate Studios", sentence: "SaaS animation, 3D product films, interactive websites and video editing — for brands with something to launch", word: "We", line: "Make products understood and wanted" },
+  { shape: "knot", pos: "left", pill: "SaaS animation", sentence: "Explainers, feature clips and launch films rebuilt from your real interface", word: "Motion", line: "That makes products make sense", service: "saas-animation" },
+  { shape: "cube", pos: "right", pill: "3D animation", sentence: "Product films and photoreal renders, modelled from your CAD files, photos or a sample", word: "Products", line: "In light, material and motion", service: "3d-animation" },
+  { shape: "wave", pos: "bottom", pill: "Interactive websites", sentence: "3D websites and product configurators, built to stay fast on every phone", word: "Websites", line: "People want to play with", service: "interactive-websites" },
+  { shape: "play", pos: "left", pill: "Video editing", sentence: "Short-form, talking-head and commercial edits, cut for the hook and paced for the platform", word: "Stories", line: "That hold attention", service: "video-editing" },
+  { shape: "ring", pos: "bottom", pill: "The work", sentence: "Real projects, real films — press play on any of them", word: "Now", line: "See it for yourself" },
 ];
 const PHASE_AT = [0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.72];
 const ZOOM_FROM = 0.74;
@@ -26,6 +28,7 @@ const SHIFT: Record<Pos, number> = { bottom: 0, left: 0.42, right: -0.42 };
 const HOLD_KEYS = [" ", "ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"];
 const STEP_MS = 1250; // one section: the warp out, the warp in, the camera settling
 const WHEEL_GAP = 220; // ms without wheel events that ends a gesture (trackpad momentum keeps one going)
+const RELEASE_MS = 300; // after the fly-through lands, a gesture still under way scrolls the page again after this
 const SWIPE_PX = 14;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -82,11 +85,12 @@ export function HeroStory() {
   const metaRef = useRef<HTMLParagraphElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
   const glRef = useRef<HTMLCanvasElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const track = trackRef.current, stage = stageRef.current, anchor = figureRef.current, wrap = blocksRef.current, count = countRef.current;
-    const meta = metaRef.current, flash = flashRef.current, glCanvas = glRef.current;
-    if (!track || !stage || !anchor || !wrap || !count || !meta || !flash || !glCanvas) return;
+    const meta = metaRef.current, flash = flashRef.current, glCanvas = glRef.current, actions = actionsRef.current;
+    if (!track || !stage || !anchor || !wrap || !count || !meta || !flash || !glCanvas || !actions) return;
     const html = document.documentElement;
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     const blocks = Array.from(wrap.children) as HTMLElement[];
@@ -179,6 +183,7 @@ export function HeroStory() {
     let auto: { from: number; to: number; start: number; dur: number; fn: (x: number) => number } | null = null;
     let autoRaf = 0;
     let lastY = window.scrollY;
+    let landedAt = 0; // when the last glide that ended below the steps landed
     const hold = (e: Event) => auto && e.cancelable && e.preventDefault();
     const holdOn = () => window.addEventListener("touchmove", hold, { passive: false });
     const holdOff = () => window.removeEventListener("touchmove", hold);
@@ -197,6 +202,7 @@ export function HeroStory() {
           auto = null;
           holdOff();
           lastY = window.scrollY;
+          if (!stepping()) landedAt = performance.now();
           if (queued) {
             const d = queued;
             queued = 0;
@@ -273,8 +279,9 @@ export function HeroStory() {
       gPeak = Math.max(gPeak, rate);
       tail = tail * 0.6 + rate * 0.4;
       if (dy !== 0) gSign = Math.sign(dy);
-      // a gesture that already moved the page is spent to its end — even once the fly-through has landed below
-      if (!auto && !wheelSpent && !stepping()) return;
+      // a gesture that already moved the page is spent — once the fly-through has landed below, only briefly (its
+      // momentum doesn't carry the page past the work), then it scrolls on: a wheel spun without a pause never stalls
+      if (!auto && !stepping() && (!wheelSpent || performance.now() - landedAt > RELEASE_MS)) return;
       e.preventDefault();
       if (wheelSpent) return;
       if (Math.abs(e.deltaX) > Math.abs(dy)) return;
@@ -394,6 +401,7 @@ export function HeroStory() {
           copy?.letters(now);
         }
         count.textContent = `${String(now + 1).padStart(2, "0")} / ${String(PHASES.length).padStart(2, "0")}`;
+        actions.dataset.step = String(now); // the action bar shows this section's link
         if (deviceTier() === "low") copy?.keep([now - 1, now, now + 1]); // weak devices: only the blocks around this one
         prefetch(now - 1, now + 1);
       }
@@ -502,6 +510,15 @@ export function HeroStory() {
       else delete track.dataset.steps;
       kick();
     };
+    // "Skip intro" / "See the work": with the steps on, glide through the rest of the story to the page below
+    // (a plain anchor jump otherwise)
+    const onSkip = (e: MouseEvent) => {
+      const t = e.target instanceof Element ? e.target.closest("[data-skip]") : null;
+      if (!t || !motion.matches) return;
+      e.preventDefault();
+      if (!auto) glide(docTop + trackH, 2200);
+    };
+    actions.addEventListener("click", onSkip);
     update();
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("resize", kick);
@@ -520,6 +537,7 @@ export function HeroStory() {
       window.clearTimeout(settleT);
       delete track.dataset.steps;
       delete html.dataset.heroSteps;
+      actions.removeEventListener("click", onSkip);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("touchend", onTouchEnd);
@@ -555,7 +573,7 @@ export function HeroStory() {
       <div ref={stageRef} className="hero-stage">
         <div ref={figureRef} aria-hidden="true" className="hero-figure" data-figure="logo" data-figure-env="" data-figure-reflect="" />
         <h1 id="hero-title" className="sr-only">
-          Taskelevate Studios — we craft the unexpected
+          Taskelevate Studios — SaaS animation, 3D product films, interactive websites and video editing
         </h1>
 
         <div ref={blocksRef} aria-hidden="true" className="hero-blocks">
@@ -578,6 +596,40 @@ export function HeroStory() {
           ))}
         </div>
 
+        {/* always reachable, never warped: a quote, this section's page (or the way out), and a skip */}
+        <div ref={actionsRef} className="hero-actions" data-step="0">
+          <Link href="/contact" className="btn btn-accent btn-sm">
+            Get a quote{" "}
+            <span aria-hidden="true" className="btn-arrow">
+              ↳
+            </span>
+          </Link>
+          {PHASES.map((ph, i) => {
+            if (!ph.service) {
+              return (
+                <a key={i} href="#work" data-skip="" data-for={i} className="hero-action-step btn btn-primary btn-sm">
+                  See the work <span aria-hidden="true">↓</span>
+                </a>
+              );
+            }
+            const svc = getService(ph.service);
+            return (
+              <Link key={i} href={svc.href} data-for={i} className="hero-action-step btn btn-primary btn-sm">
+                {/* one text run (the button is a flex row — separate spans would lose their spaces) */}
+                <span>
+                  <span className="max-sm:hidden">{svc.label} · </span>
+                  <span className="sm:hidden">Explore · </span>from {formatPrice(svc.price.from)}
+                </span>
+                <span aria-hidden="true" className="btn-arrow">
+                  ↳
+                </span>
+              </Link>
+            );
+          })}
+          <a href="#work" data-skip="" className="hero-skip label-mono">
+            Skip intro ↓
+          </a>
+        </div>
         <p ref={metaRef} aria-hidden="true" className="hero-meta label-mono">
           <span className="hero-hint">Move to stir · Scroll ↓</span>
           <span ref={countRef}>01 / {String(PHASES.length).padStart(2, "0")}</span>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getProject } from "@/data/projects";
-import { services } from "@/data/services";
+import { formatPrice, services } from "@/data/services";
 import { InViewVideo } from "@/components/ui/InViewVideo";
 import { PillLink } from "./PillLink";
 import { SectionHead } from "./SectionHead";
@@ -14,16 +14,18 @@ const WORK_FOR: Record<string, string> = {
 };
 
 /**
- * SERVICES — four tall paper cards in a row: name at the top, what it is at the bottom. On hover a card widens,
- * turns ink-black and its studio footage fades in behind the copy. Stacked on phones, each with its own link.
+ * SERVICES — four doors, one per service page (each page works on its own: send it, link it, run ads to it). Tall
+ * paper cards in a row: name and starting price at the top, what you get at the bottom. On hover a card widens,
+ * turns ink-black and its real footage fades in behind the copy. Stacked on phones, each with its own link.
  */
 export function ServiceCards() {
   return (
     <section id="services" aria-labelledby="services-title">
       <SectionHead
         id="services-title"
-        title="Great creative work comes from the intersection of strategy, design, and technology — every project built to be memorable, functional, and beautifully executed."
-        action={<PillLink href="/contact">Start a project</PillLink>}
+        eyebrow="Services"
+        title="Four things we make, each with a clear starting price."
+        action={<PillLink href="/contact">Get a quote</PillLink>}
       />
       <ul className="svc-row mt-10 flex flex-col gap-2 md:mt-12 md:h-[clamp(360px,30vw,440px)] md:flex-row md:gap-1.5">
         {services.map((s) => {
@@ -40,8 +42,11 @@ export function ServiceCards() {
                   <span className="font-display text-ed-title font-normal">{s.label}</span>
                   <span className="font-mono text-xs opacity-60">{s.index}</span>
                 </span>
+                <span className="relative mt-3 block font-mono text-ed-mono uppercase opacity-80">
+                  From {formatPrice(s.price.from)} · {s.price.scope}
+                </span>
                 <span className="relative mt-auto block pt-16">
-                  <span className="block max-w-[38ch] text-[0.95rem] leading-relaxed opacity-80">{s.rowDescription}</span>
+                  <span className="block max-w-[38ch] text-[0.95rem] leading-relaxed opacity-80">{s.outcome}</span>
                   <span className="mt-5 flex flex-wrap gap-1.5">
                     {s.capabilities.slice(0, 3).map((c) => (
                       <span key={c} className="svc-chip chip">

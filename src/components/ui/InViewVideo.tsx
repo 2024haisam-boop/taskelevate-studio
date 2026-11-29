@@ -10,6 +10,8 @@ interface Props {
   /** Play only while hovered on fine pointers (still plays in view on touch) */
   hoverOnly?: boolean;
   rootMargin?: string;
+  /** Above the fold: the poster is in the markup (it may be the first thing people see) */
+  eager?: boolean;
 }
 
 /**
@@ -18,12 +20,12 @@ interface Props {
  * The poster isn't in the markup either (a `poster` attribute downloads at once, wherever the card is): it is set
  * once the card is within a couple of screens, so on a slow connection the first bytes go to what's on screen.
  */
-export function InViewVideo({ src, poster, className, hoverOnly = false, rootMargin = "200px" }: Props) {
+export function InViewVideo({ src, poster, className, hoverOnly = false, rootMargin = "200px", eager = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const v = ref.current;
-    if (!v || !poster) return;
+    if (!v || !poster || eager) return;
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e?.isIntersecting) return;
@@ -34,7 +36,7 @@ export function InViewVideo({ src, poster, className, hoverOnly = false, rootMar
     );
     io.observe(v);
     return () => io.disconnect();
-  }, [poster]);
+  }, [poster, eager]);
 
   useEffect(() => {
     const v = ref.current;
@@ -84,6 +86,7 @@ export function InViewVideo({ src, poster, className, hoverOnly = false, rootMar
   return (
     <video
       ref={ref}
+      poster={eager ? poster : undefined}
       muted
       loop
       playsInline

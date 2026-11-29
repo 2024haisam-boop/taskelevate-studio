@@ -64,6 +64,11 @@
   spheres, glowing blobs, constant spinning objects, heavy particles, digital rain,
   fake terminals/loaders, generic purple gradient heroes, neon overload, glass on
   everything, scroll-jacking. (Full list: `docs/BRIEF.md` §03.)
+- **Conversion first (client instruction, 2026-11-04).** The site exists to win leads and paying clients. Before
+  building anything, check it against: is the offer clear in 5 seconds, is there real proof, is the price visible
+  with its scope, is a way to ask (quote · WhatsApp · call) one tap away — on a phone, arriving from Instagram? If a
+  request works against that, say so plainly and suggest the better option, then do what the client decides. Copy is
+  plain and specific — no agency clichés ("craft the unexpected", "something extraordinary"), no unverifiable claims.
 - Respect `prefers-reduced-motion` in every animation.
 - Mobile is as important as desktop. Test at 320px wide minimum. No horizontal scroll.
 - **Smooth on iPhone (Safari renders filters and text shadows on the CPU):** per scroll frame, write only
@@ -100,6 +105,12 @@
 - Keep components small and focused; no monolithic page files.
 
 ## 5. Commands
+
+QA in one headless Chrome (run one at a time, in the foreground, against `npx next start -p 3200`):
+`node scripts/qa/overflow.mjs` (layout sweep, all routes × sizes) · `node scripts/qa/hero.mjs [base] [WxH] [outDir]`
+(one section per gesture, action bar, skip) · `node scripts/qa/form.mjs` (quote forms; WhatsApp hand-off needs a
+build with `NEXT_PUBLIC_WHATSAPP_NUMBER`) · `node scripts/qa/load.mjs <url>` (slow-3G first load).
+
 
 Run from inside `taskelevate studio/`:
 

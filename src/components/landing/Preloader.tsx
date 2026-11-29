@@ -32,8 +32,9 @@ export function Preloader() {
                   ["--i" as string]: i,
                 }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element -- same artwork as the header, masked per slice */}
-                <img src={logoDark.src} alt="" width={LOGO_W} height={LOGO_H} style={{ width: LOGO_W, height: LOGO_H, left: `${-(i / SLICES) * LOGO_W}px` }} />
+                {/* eslint-disable-next-line @next/next/no-img-element -- same artwork as the header, masked per slice;
+                    lazy: the intro is display:none on every visit without it, so the file isn't downloaded there */}
+                <img src={logoDark.src} alt="" loading="lazy" width={LOGO_W} height={LOGO_H} style={{ width: LOGO_W, height: LOGO_H, left: `${-(i / SLICES) * LOGO_W}px` }} />
               </span>
             ))}
           </span>

@@ -628,3 +628,65 @@ User screenshot: hovering a selected budget/timeline chip hid its label. `hover:
 `peer-checked:text-bg` (light) on the dark fill. `Choice` in `ProjectInquiryForm.tsx` now hovers only unselected chips
 (`peer-not-checked:hover:*`); the focus ring's gap uses `var(--color-bg)` instead of the old dark-theme #08090d.
 Checked with real mouse clicks + hover in headless Chrome (selected + hovered → light text on dark fill).
+
+### 2026-11-04 — conversion pass: clear mission, prices, sendable service pages (plan: PLAN.md decision 27)
+User: "website is good but not impressive enough for what matters — leads and clients confident enough to send money;
+one home page + separate service pages we can send; be a creative director, stop agreeing when I'm wrong."
+Pushed back on (and fixed): 6 scroll-locked gestures before any proof/price/button; effect polish over selling;
+entertaining-but-not-selling sections; generic agency copy; a contact form that couldn't send; prices without scope.
+Facts from the user: starting prices SaaS $350 (30 s), 3D $350, web $1,447, video $50; WhatsApp + booking + email form;
+brand only; testimonials will come from the partner team's real clients.
+- **Plumbing:** `siteConfig.whatsapp` + `whatsappHref()` (`NEXT_PUBLIC_WHATSAPP_NUMBER`), `ui/WhatsAppLink`,
+  `layout/MobileCtaBar` (phones: quote · WhatsApp; hidden in the home hero, on /contact, near the footer), header CTA
+  "Get a quote" (pre-selects the service on service pages via `quoteHref()`), short links `/saas /3d /web /video
+  /quote` (next.config redirects, UTM kept), `track` events `whatsapp_clicked` / `quote_clicked`, NewsToast removed.
+- **Form:** budgets re-tiered (Under $500 … $5,000+), optional WhatsApp/phone (schema, API, email), labels "Name" /
+  "Email" / "About your project", `variant="compact"` (service fixed) for service pages; without Resend the submit says
+  "Send on WhatsApp" and hands the visitor's brief to wa.me (or mailto) — the dead-end notice only remains when no
+  channel at all is configured.
+- **Service pages** (`ServicePageTemplate`, editorial system): hero = outcome headline + price chip + quote/WhatsApp/
+  call + 3 assurances + REAL work (`ServiceHeroMedia`: films reel, Product Hero Film, the live configurator, two vertical
+  edits) → work → "Sound familiar?" problems → dark price card + what you can order → process → testimonials → FAQ
+  (price/revisions first) → inline compact form → related services. Offer JSON-LD. Per-service link previews
+  (`lib/seo/og.tsx` + `services/*/opengraph-image.tsx`) show offer + "From $X".
+- **Home:** hero step 1 = the offer ("We ↳ make products understood and wanted" + the 4 services), DOM action bar on
+  every step (Get a quote · this step's service + price · See the work / Skip intro → glides to `#work`), counter
+  right; then work (moved up) → service doors with prices → mission (WhatWeDo) → How it works (`data/process.ts`, client
+  side, shared with /about) → testimonials → home FAQ (`data/faq.ts`). PlayChips + StudioNotes → /about (/lab is an
+  internal recorder, off in production).
+- **Copy:** contact ("Get a quote"), /about (brand only, mission, "What you can hold us to"), ContactCTA, footer ("Got
+  something to launch?" + prices + WhatsApp), site description / OG.
+- **Weight:** inner pages no longer download the 60 KB logo (Preloader img lazy — intro is display:none there;
+  StudioCanvas samples it only where a logo figure exists): service page images 297 → 238 KB, load 10.7 → 9.6 s on
+  slow 3G. Home: no regression (~612 KB in the first 20 s, as before; the logo downloads once).
+- **QA scripts now live in the repo** (`scripts/qa/`: lib, overflow, hero, form, load) — the scratchpad was wiped.
+  Results: overflow 99/99 clean; hero laptop + phone: one section per flick/swipe, per-step links, both skips land on
+  the work; forms (test build with a fictional +1 555 number, then rebuilt without): validation, hand-off carries the
+  whole brief, WhatsApp opens from the click; `npm run check` clean.
+- **Still needed from the client:** Resend keys in Vercel, WhatsApp number, booking link, real testimonials (exact
+  text, name, role/company, source, permission), and what each starting price includes / turnaround / revisions /
+  payment terms (pages say "fixed in your quote" until then). Price scopes I chose and need confirming: "30-second
+  animation", "short product animation", "interactive website", "short-form edit".
+- **Fix — stuck below the hero:** after the 6th step's fly-through, a wheel kept spinning without a 220 ms pause stayed
+  blocked (the whole gesture was "spent"), so the page wouldn't scroll past the work. Now the spent gesture is released
+  `RELEASE_MS` (300 ms) after a glide lands below the steps (`HeroStory` `landedAt`). Real trackpad momentum (tau
+  ~450 ms) still lands on the work (drifts ~25 px). `hero.mjs` checks it ("a wheel kept spinning … scrolls on").
+
+### 2026-11-29 — form → taskelevate@gmail.com, Next.js security patch, pushed
+- **Contact form delivery needs only `RESEND_API_KEY` now** (`lib/forms/delivery.ts`): inquiries go to
+  `taskelevate@gmail.com` by default (`CONTACT_TO_EMAIL` overrides), sender defaults to Resend's shared
+  `Taskelevate Studios <onboarding@resend.dev>` (`CONTACT_FROM_EMAIL` overrides). The shared sender only delivers to the
+  Resend account's own email — **the Resend account must be created with taskelevate@gmail.com**. Later: verify
+  taskelevate.com in Resend and set `CONTACT_FROM_EMAIL=Taskelevate Studios <studio@taskelevate.com>`. Steps in
+  docs/DEPLOYMENT.md §5; .env.example, ASSETS_NEEDED, PLAN updated. Contact/service pages are static, so after adding
+  the key in Vercel → **Redeploy**.
+- **Verified end to end without sending anything:** built with a dummy key and `RESEND_BASE_URL` pointed at a local
+  stand-in for api.resend.com; both forms (service page compact + /contact, laptop and phone) produced
+  `POST /emails` to `taskelevate@gmail.com`, from onboarding@resend.dev, Reply-To = visitor, full brief + attribution,
+  idempotency key set. Confirmation "Your brief is on its way."
+- **Next.js 16.4.2 → 16.4.6** (+ eslint-config-next): 7 moderate advisories (use-cache leaks, image-optimizer SVG
+  bypass, Edge cookie header…); `npm audit` → 0 vulnerabilities. Re-verified on 16.4.6: `npm run check` clean, forms,
+  hero laptop + phone (incl. the "kept spinning past the last step" check), overflow 99/99, all routes 200, short
+  links keep UTM.
+- **Still needed:** Resend key (above), WhatsApp number, booking link, real testimonials, price inclusions/turnaround/
+  revisions/payment terms, confirmation of the 4 price scopes.

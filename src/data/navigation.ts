@@ -12,7 +12,7 @@ export const primaryNav = {
   services: { label: "Services" },
   studio: { label: "Studio", href: "/about" },
   contact: { label: "Contact", href: "/contact" },
-  cta: { label: "Start a Project", href: "/contact" },
+  cta: { label: "Get a quote", href: "/contact" },
 } as const;
 
 export const serviceLinks = services.map((s) => ({
@@ -43,7 +43,7 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
       ...(siteConfig.social.instagram ? [{ label: "Instagram", href: siteConfig.social.instagram, external: true }] : []),
       ...(siteConfig.social.linkedin ? [{ label: "LinkedIn", href: siteConfig.social.linkedin, external: true }] : []),
       ...(siteConfig.contactEmail ? [{ label: "Email", href: `mailto:${siteConfig.contactEmail}`, external: true }] : []),
-      { label: "Start a Project", href: "/contact" },
+      { label: "Get a quote", href: "/contact" },
     ],
   },
   {
@@ -55,3 +55,9 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
     ],
   },
 ];
+
+/** The quote link for wherever you are: on a service page it pre-selects that service in the form. */
+export function quoteHref(pathname: string | null): string {
+  const service = services.find((s) => s.href === pathname);
+  return service ? `/contact?service=${service.slug}` : primaryNav.cta.href;
+}

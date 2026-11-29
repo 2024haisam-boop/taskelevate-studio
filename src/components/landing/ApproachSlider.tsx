@@ -1,19 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { clientProcess } from "@/data/process";
 import { cn } from "@/lib/utils/cn";
 import { PillLink } from "./PillLink";
 import { ProcessVisual } from "./ProcessVisual";
 import { SectionHead } from "./SectionHead";
 
-// The studio process (brief §13 copy). Shown in the slot the reference uses for testimonials — we only show
-// real material, and these are our real steps.
-const STEPS = [
-  { n: "01", title: "Discover", text: "We understand your business, audience, objectives, and creative requirements." },
-  { n: "02", title: "Concept", text: "We establish the visual direction, narrative, and production approach." },
-  { n: "03", title: "Create", text: "Our team develops, animates, refines, and tests the experience." },
-  { n: "04", title: "Deliver", text: "We finalize, optimize, and prepare your creative assets for launch." },
-];
+const STEPS = clientProcess;
 
 // Tools named in our own service descriptions — set as plain type (no third-party logos).
 const TOOLS = ["Blender", "Three.js", "WebGL", "React", "Next.js", "GSAP"];
@@ -99,10 +93,10 @@ export function ApproachSlider() {
   return (
     <section aria-labelledby="approach-title">
       <SectionHead
-        eyebrow="Our approach"
+        eyebrow="How it works"
         id="approach-title"
-        title="A thoughtful creative process, from the first conversation to the final delivery."
-        action={<PillLink href="/about">More about the studio</PillLink>}
+        title="Four steps from your first message to the final files — and the price is fixed at step two."
+        action={<PillLink href="/contact">Get a quote</PillLink>}
       />
 
       <div ref={trackRef} className="approach-track mt-10 md:mt-14" style={{ "--steps": STEPS.length } as CSSProperties}>

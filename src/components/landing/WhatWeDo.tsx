@@ -5,8 +5,9 @@ import { Fragment, useEffect, useRef } from "react";
 import { services } from "@/data/services";
 import { PillLink } from "./PillLink";
 
+// the mission, in plain words
 const STATEMENT =
-  "Taskelevate Studios is the creative arm of Taskelevate. We make the animations, 3D films, interactive websites and videos ambitious brands launch with — planned, designed and produced by one team, so every frame supports the story.";
+  "People don't buy what they don't understand. We make products understood — and wanted — with animation, 3D, interactive websites and video. One team plans, designs and produces it, and the price is fixed before we start.";
 
 // every capability, in service order, linking to its service page
 const ITEMS = services.flatMap((s) => s.capabilities.map((c) => ({ label: c, service: s.label, href: s.href })));
@@ -108,11 +109,11 @@ export function WhatWeDo() {
       <div className="wwd-stage shell">
         <div className="wwd-copy">
           <h2 id="wwd-title" className="sr-only">
-            What we do
+            Our mission
           </h2>
           <p ref={wordsRef} className="wwd-statement font-display">
             <span aria-hidden="true" className="tag-pill wwd-pill">
-              What we do
+              Our mission
             </span>
             <span aria-hidden="true" className="wwd-arrow">
               ↳

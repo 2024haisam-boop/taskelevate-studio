@@ -9,7 +9,9 @@ export type AnalyticsEvent =
   | "project_opened"
   | "project_inquiry_started"
   | "project_inquiry_submitted"
-  | "booking_clicked";
+  | "booking_clicked"
+  | "whatsapp_clicked"
+  | "quote_clicked";
 
 export type EventProps = Record<string, string | number | boolean | undefined>;
 

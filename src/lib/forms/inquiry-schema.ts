@@ -6,7 +6,8 @@ import { inquiryServices } from "@/data/services";
  * Uses Zod 4's tree-shakable `zod/mini` build: same validation, a fraction of the client JS.
  */
 
-export const budgetOptions = ["Under $1,000", "$1,000–$2,500", "$2,500–$5,000", "$5,000–$10,000", "$10,000+", "Not sure yet"] as const;
+// tiers follow the starting prices (from $50 / $350 / $1,447)
+export const budgetOptions = ["Under $500", "$500–$1,500", "$1,500–$5,000", "$5,000+", "Not sure yet"] as const;
 export const timelineOptions = ["As soon as possible", "Within 2–4 weeks", "Within 1–3 months", "Flexible"] as const;
 
 const optionalEnum = <T extends readonly [string, ...string[]]>(values: T) => z.optional(z.union([z.enum(values), z.literal("")]));
@@ -14,18 +15,26 @@ const optionalEnum = <T extends readonly [string, ...string[]]>(values: T) => z.
 export const inquirySchema = z.object({
   name: z.string().check(
     z.trim(),
-    z.minLength(2, { error: "Please enter your full name." }),
+    z.minLength(2, { error: "Please enter your name." }),
     z.maxLength(120, { error: "That name is a little long — 120 characters max." }),
   ),
   email: z.pipe(
     z.string().check(
       z.trim(),
-      z.minLength(1, { error: "Please enter your work email." }),
+      z.minLength(1, { error: "Please enter your email." }),
       z.maxLength(200, { error: "Please use a shorter email address." }),
     ),
     z.email({ error: "That email doesn't look quite right." }),
   ),
   company: z.optional(z.string().check(z.trim(), z.maxLength(160, { error: "160 characters max." }))),
+  /** WhatsApp / phone — optional; digits, spaces, +, -, ( ) */
+  phone: z.optional(
+    z.string().check(
+      z.trim(),
+      z.maxLength(40, { error: "That number looks too long." }),
+      z.regex(/^$|^\+?[\d\s().-]{6,}$/, { error: "Please use digits only, with your country code." }),
+    ),
+  ),
   service: z.enum(inquiryServices, { error: "Please choose the service you're interested in." }),
   budget: optionalEnum(budgetOptions),
   timeline: optionalEnum(timelineOptions),
