@@ -5,7 +5,7 @@
 
 export type Tier = "low" | "mid" | "high";
 
-type Nav = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
+type Nav = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } };
 
 let cached: Tier | null = null;
 
@@ -36,10 +36,17 @@ export function demoteTier() {
   cached = "low";
 }
 
-/** Old or slow: a low-tier device, or a connection the browser measures as 2G/3G. The home hero's WebGL scene is
- *  skipped there — a still image of it stands in — and videos stay on their posters. */
+/** An old or weak device (low tier: little memory, a 4-core Android, Save-Data). The home hero's WebGL scene is
+ *  skipped there — a still image of it stands in — and videos stay on their posters. Not the network: the scene
+ *  downloads less than its still (it costs the GPU, not bytes), and high-latency links read as "3g" while fast. */
 export function liteMode(): boolean {
-  if (typeof window === "undefined" || typeof navigator === "undefined") return false;
-  const type = (navigator as Nav).connection?.effectiveType;
-  return deviceTier() === "low" || type === "slow-2g" || type === "2g" || type === "3g";
+  return deviceTier() === "low";
+}
+
+/** A connection too thin for autoplaying video: Save-Data, 2G, or under ~1 Mbps as the browser measures it. */
+export function slowNetwork(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const c = (navigator as Nav).connection;
+  if (!c) return false;
+  return Boolean(c.saveData) || c.effectiveType === "slow-2g" || c.effectiveType === "2g" || (typeof c.downlink === "number" && c.downlink > 0 && c.downlink < 1);
 }

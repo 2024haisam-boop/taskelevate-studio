@@ -49,7 +49,9 @@ const type = async (label, text) => {
 };
 
 async function run(path, full, expect) {
-  await b.goto(base + path, 2500);
+  await b.goto(base + path, 1000);
+  // wait for the form's script (hydration) — on a slow link the HTML is up long before it
+  for (let i = 0; i < 60 && !(await b.ev(`Object.keys(document.querySelector('form button[type=submit]')??{}).some(k=>k.startsWith('__react'))`)); i++) await sleep(250);
   await b.ev(`(window.__opened=[], window.open=(u)=>{window.__opened.push(u);return null}, 1)`);
   const button = await b.ev(`document.querySelector('form button[type=submit]')?.textContent.trim()`);
   console.log(`  ${path}: submit button says "${button}"`);

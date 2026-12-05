@@ -9,7 +9,7 @@ import { getServiceByInquiryParam, inquiryServices, type InquiryService } from "
 import { whatsappHref } from "@/data/site-config";
 import { readAttribution } from "@/lib/analytics/attribution";
 import { track } from "@/lib/analytics/track";
-import { sendInquiry } from "@/lib/forms/formsubmit";
+import { INQUIRY_INBOX, sendInquiry } from "@/lib/forms/formsubmit";
 import { budgetOptions, inquirySchema, timelineOptions, type InquiryInput, type InquiryValues } from "@/lib/forms/inquiry-schema";
 import { cn } from "@/lib/utils/cn";
 import { BookingLink } from "@/components/ui/BookingLink";
@@ -178,8 +178,12 @@ export function ProjectInquiryForm({ contactEmail, variant = "full", service }: 
   const submitting = status.kind === "submitting" || isSubmitting;
 
   return (
+    // before the script has loaded (a slow phone) a send still works: a plain POST to FormSubmit — never a GET that
+    // would put the brief in the address bar
     <form
       noValidate
+      method="post"
+      action={`https://formsubmit.co/${INQUIRY_INBOX}`}
       onSubmit={(e) => void handleSubmit(onSubmit)(e)}
       onFocusCapture={markStarted}
       className={card}
@@ -187,7 +191,9 @@ export function ProjectInquiryForm({ contactEmail, variant = "full", service }: 
       {/* Honeypot — hidden from people and assistive tech */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor="inquiry-website">Website</label>
-        <input id="inquiry-website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+        <input id="inquiry-website" name="_honey" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_subject" value="New inquiry from the website" />
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">

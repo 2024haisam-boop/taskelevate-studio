@@ -242,7 +242,7 @@ function runStudio(box: HTMLDivElement, canvas: HTMLCanvasElement, rescanRef: { 
     window.dispatchEvent(new Event("studio:state"));
   };
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return announce("off");
-  // old or slow devices never create a context: a still image of the scene stands in (globals.css)
+  // old / weak devices never create a context: a still image of the scene stands in (globals.css)
   if (liteMode()) return announce("still");
   const ctx = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, powerPreference: "high-performance" });
   const formats = ctx && floatFormats(ctx);

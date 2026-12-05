@@ -730,3 +730,11 @@ brand only; testimonials will come from the partner team's real clients.
   override this — checked on the live site after deploy. form.mjs: with WhatsApp set, a failed send hands the brief
   to wa.me (checked) instead of an error. Re-verified: check clean, forms laptop + phone, hero laptop + phone,
   overflow 99/99.
+- **Live check caught two things (fixed, pushed):** (1) `liteMode()` also counted effectiveType "3g" — Chrome derives
+  it from latency (≥ ~270 ms RTT), so laptops and modern phones on a high-latency link got the still instead of 3D
+  (seen live from this Mac: rtt 1100 ms, 1.5 Mbps). The scene costs the GPU, not bytes (it downloads less than its
+  still), so `liteMode()` is now the device tier only; `slowNetwork()` (Save-Data / 2G / < 1 Mbps) only keeps videos
+  on posters. (2) Pressing Send before hydration did a native GET (brief in the URL): the form now has
+  `method="post" action="https://formsubmit.co/taskelevate@gmail.com"` (+ `_honey`, `_template`, `_subject`) as a
+  no-script fallback. form.mjs waits for hydration before pressing anything.
+
