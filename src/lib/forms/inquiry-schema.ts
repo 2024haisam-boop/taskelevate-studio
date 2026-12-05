@@ -47,34 +47,3 @@ export const inquirySchema = z.object({
 
 export type InquiryInput = z.input<typeof inquirySchema>;
 export type InquiryValues = z.output<typeof inquirySchema>;
-
-const attrField = z.optional(z.string().check(z.trim(), z.maxLength(120)));
-
-/** Full request payload: form values + anti-spam + attribution. */
-export const inquiryPayloadSchema = z.extend(inquirySchema, {
-  /** Honeypot — must stay empty */
-  website: z.optional(z.string().check(z.maxLength(200))),
-  /** ms timestamp when the form was rendered (timing trap) */
-  startedAt: z.optional(z.int().check(z.positive())),
-  /** Client-generated per-form key; makes retries idempotent */
-  idempotencyKey: z.string().check(z.minLength(8), z.maxLength(80)),
-  pagePath: z.optional(z.string().check(z.maxLength(200))),
-  attribution: z.optional(
-    z.nullable(
-      z.partial(
-        z.object({
-          utm_source: attrField,
-          utm_medium: attrField,
-          utm_campaign: attrField,
-          utm_content: attrField,
-          utm_term: attrField,
-          landingPath: attrField,
-          referrerHost: attrField,
-          capturedAt: attrField,
-        }),
-      ),
-    ),
-  ),
-});
-
-export type InquiryPayload = z.output<typeof inquiryPayloadSchema>;

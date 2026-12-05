@@ -5,7 +5,6 @@ import { getProjectsByCategory } from "@/data/projects";
 import { formatPrice, getService, services, type ServiceSlug } from "@/data/services";
 import { saasFilms } from "@/data/saas-films";
 import { siteConfig } from "@/data/site-config";
-import { isDeliveryConfigured } from "@/lib/forms/delivery";
 import { TrackView } from "@/components/analytics/TrackView";
 import { ProjectInquiryForm } from "@/components/forms/ProjectInquiryForm";
 import { PillLink } from "@/components/landing/PillLink";
@@ -226,7 +225,7 @@ export function ServicePageTemplate({ slug }: { slug: ServiceSlug }) {
             </div>
           </div>
           <div className="lg:col-span-7">
-            <ProjectInquiryForm variant="compact" service={service.inquiryValue} deliveryAvailable={isDeliveryConfigured()} contactEmail={siteConfig.contactEmail} />
+            <ProjectInquiryForm variant="compact" service={service.inquiryValue} contactEmail={siteConfig.contactEmail} />
           </div>
         </section>
 

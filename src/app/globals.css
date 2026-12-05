@@ -901,6 +901,32 @@
       overflow: hidden;
       padding: 0;
     }
+    /* the scene before the 3D runs — and instead of it on old / slow devices (StudioCanvas → html[data-studio]):
+       its colours from the first paint, so the white copy reads at once; "on" fades this out as the scene fades in;
+       "still" adds a still of the scene (the only state that downloads it — 35 KB on phones) */
+    .hero-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: var(--hero-scene);
+      transition: opacity 900ms ease;
+    }
+    .hero-stage {
+      --hero-scene: linear-gradient(180deg, #c8b0f9 0%, #e6d4fc 22%, #e0d0f5 33%, #b5a6e6 46%, #7a55c4 58%, #9a84d8 72%, #6a43a8 88%, #2c1257 100%);
+    }
+    html[data-studio="on"] .hero-stage::before {
+      opacity: 0;
+    }
+    html[data-studio="still"] .hero-stage::before {
+      background: url("/media/hero-still-phone.webp") 50% 50% / cover no-repeat, var(--hero-scene);
+    }
+    @media (min-width: 48rem) {
+      html[data-studio="still"] .hero-stage::before {
+        background: url("/media/hero-still.webp") 50% 50% / cover no-repeat, var(--hero-scene);
+      }
+    }
     /* one section per gesture (HeroStory): no native panning inside the hero on touch — a swipe is one step
        (pinch-zoom stays; "none" first for browsers without the pinch-zoom value) */
     .hero-track[data-steps="on"] .hero-stage,
@@ -1475,240 +1501,6 @@
   }
   .theme-dark .chip {
     background: rgb(255 255 255 / 0.08);
-  }
-}
-
-/* =========================================================================
-   LANDING INTRO (components/landing/Preloader) — the reference sequence as a CSS timeline from first paint:
-   0.12–1.2s logo assembles slice by slice · 0.5s dot slides in · 1.5–2.4s row glides up + white curtain
-   retracts · 2.25s nav expands out of the menu dot, pill wipes in · 2.25s page released (hero animates in).
-   Only with html.intro (head script: hard load of "/", motion allowed).
-   ========================================================================= */
-.preloader {
-  display: none;
-}
-.intro .preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: block;
-  pointer-events: none;
-  animation: pl-gone 1ms linear 2700ms forwards;
-}
-.preloading {
-  overflow: hidden;
-}
-/* the paper opens from the middle: a circle with a soft white glow at its edge, the scene behind it */
-@property --pr {
-  syntax: "<percentage>";
-  inherits: true;
-  initial-value: 0%;
-}
-/* one gradient = the paper (#f6f3fe) masked open (transparent at --pr → opaque 9% further) with a white glow at the
-   rim (0.95 at --pr fading out over 10%), pre-multiplied into stops: a single paint per frame, no mask layer */
-.preloader-bg {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at 50% 42%,
-    rgb(252 251 255 / 0) var(--pr),
-    rgb(252 251 255 / 0.333) calc(var(--pr) + 3%),
-    rgb(249 248 254 / 0.667) calc(var(--pr) + 6%),
-    rgb(247 244 254) calc(var(--pr) + 9%),
-    var(--color-bg) calc(var(--pr) + 10%)
-  );
-  animation: pl-open 1150ms cubic-bezier(0.65, 0, 0.35, 1) 1500ms both;
-}
-.preloader-row {
-  position: relative;
-  transform: translate3d(0, calc(50svh - 31px), 0);
-  animation: pl-up 900ms cubic-bezier(0.65, 0, 0.35, 1) 1500ms forwards;
-}
-@media (min-width: 48rem) {
-  .preloader-row {
-    transform: translate3d(0, calc(50svh - 33px), 0);
-  }
-}
-.preloader-slice {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  overflow: hidden;
-  transform: scaleX(0);
-  transform-origin: 50% 50%;
-  animation: pl-slice 520ms cubic-bezier(0.8, 0, 0.2, 1) calc(120ms + var(--i, 0) * 55ms) forwards;
-}
-.preloader-slice img {
-  position: absolute;
-  top: 0;
-  max-width: none;
-}
-.preloader-label {
-  opacity: 0;
-  animation: pl-fade 500ms ease 950ms forwards;
-}
-.preloader-dot {
-  display: grid;
-  grid-template-columns: repeat(2, 5px);
-  place-content: center;
-  gap: 5px;
-  width: 36px;
-  height: 36px;
-  border-radius: 9999px;
-  background: #000;
-  opacity: 0;
-  animation:
-    pl-dot-in 650ms cubic-bezier(0.16, 1, 0.3, 1) 520ms forwards,
-    pl-dot-out 260ms cubic-bezier(0.5, 0, 0.75, 0) 2240ms forwards;
-}
-
-/* the real header takes over: menu dots land, links expand out of the dot (right → left), the pill wipes in */
-.intro .menu-dot {
-  animation: hd-dot 520ms cubic-bezier(0.16, 1, 0.3, 1) 2280ms backwards;
-}
-.intro [data-site-nav] .nav-links > li {
-  animation: hd-link 650ms cubic-bezier(0.25, 1, 0.5, 1) backwards;
-}
-.intro [data-site-nav] .nav-links > li:nth-child(3) {
-  animation-delay: 2380ms;
-}
-.intro [data-site-nav] .nav-links > li:nth-child(2) {
-  animation-delay: 2480ms;
-}
-.intro [data-site-nav] .nav-links > li:nth-child(1) {
-  animation-delay: 2580ms;
-}
-.intro [data-site-nav] .nav-cta {
-  animation: hd-pill 800ms cubic-bezier(0.65, 0, 0.35, 1) 2250ms backwards;
-}
-
-/* content waits under the curtain, then comes in */
-.intro .hero-track + *,
-.intro .hero-play {
-  animation: content-in 900ms cubic-bezier(0.25, 1, 0.5, 1) 250ms backwards;
-}
-.preloading :is(.hero-line, .hero-frame, .hero-play),
-.preloading .hero-track + * {
-  animation-play-state: paused !important;
-}
-@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
-  .intro .hero-blocks,
-  .intro .hero-meta,
-  .intro .hero-actions {
-    animation: content-in 900ms cubic-bezier(0.25, 1, 0.5, 1) 250ms backwards;
-  }
-  .preloading :is(.hero-blocks, .hero-meta, .hero-actions) {
-    animation-play-state: paused;
-  }
-}
-
-@keyframes pl-gone {
-  to {
-    visibility: hidden;
-  }
-}
-@keyframes pl-open {
-  from {
-    --pr: 0%;
-  }
-  to {
-    --pr: 112%;
-  }
-}
-@keyframes pl-curtain {
-  from {
-    transform: scaleY(1);
-  }
-  to {
-    transform: scaleY(0);
-  }
-}
-@keyframes pl-up {
-  to {
-    transform: none;
-  }
-}
-@keyframes pl-slice {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-@keyframes pl-fade {
-  to {
-    opacity: 1;
-  }
-}
-@keyframes pl-dot-in {
-  from {
-    opacity: 0;
-    transform: translate3d(48px, 0, 0) scale(0.35);
-    background: #c1c2bc;
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    background: #000;
-  }
-}
-@keyframes pl-dot-out {
-  from {
-    opacity: 1;
-    transform: none;
-  }
-  to {
-    opacity: 1;
-    transform: scale(0);
-  }
-}
-@keyframes hd-dot {
-  from {
-    opacity: 0;
-    transform: scale(1.9);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes hd-link {
-  from {
-    opacity: 0;
-    transform: translate3d(-45%, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes hd-pill {
-  from {
-    clip-path: inset(0 0 0 100% round 24px);
-    transform: translate3d(36px, 0, 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0 round 24px);
-    transform: none;
-  }
-}
-@keyframes content-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 28px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes reel-open {
-  from {
-    clip-path: inset(0 50% 0 50%);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
   }
 }
 

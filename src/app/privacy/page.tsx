@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
-  description: "How Taskelevate Studios handles information submitted through studio.taskelevate.com.",
+  description: "How Taskelevate Studios handles information submitted through taskelevate.studio.",
   path: "/privacy",
 });
 
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
         <h2>Information you send us</h2>
         <p className="mt-3">When you submit the project inquiry form we receive:</p>
         <ul>
-          <li>your name, work email and (optionally) company or brand;</li>
+          <li>your name, email and (optionally) WhatsApp / phone number and company or brand;</li>
           <li>the service, budget range, timeline and project description you choose to share;</li>
           <li>
             campaign information, if you arrived through a tagged link (UTM source, medium, campaign, content and term), the
@@ -36,8 +36,8 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p className="mt-3">
-          We use this only to respond to your inquiry and to understand which channels bring us enquiries. It is delivered to
-          our inbox by our email provider (Resend) and is not sold or shared for advertising.
+          We use this only to respond to your inquiry and to understand which channels bring us enquiries. It is emailed
+          to our inbox by FormSubmit (formsubmit.co), the form service we use, and is not sold or shared for advertising.
         </p>
       </section>
       <section>
@@ -63,8 +63,8 @@ export default function PrivacyPage() {
         <h2>Hosting and security</h2>
         <p className="mt-3">
           The site is hosted on Vercel. Like most web servers, the hosting platform processes technical data such as IP
-          addresses to deliver pages and protect the service; our inquiry endpoint uses the IP address briefly to limit abuse
-          (rate limiting).
+          addresses to deliver pages and protect the service. When you send an inquiry, FormSubmit receives it directly
+          from your browser to email it to us.
         </p>
       </section>
       <section>

@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = pageMetadata({
   title: "Terms of Use",
-  description: "Terms for using studio.taskelevate.com.",
+  description: "Terms for using taskelevate.studio.",
   path: "/terms",
 });
 
@@ -18,7 +18,7 @@ export default function TermsPage() {
       <section>
         <h2>Using this website</h2>
         <p className="mt-3">
-          By using studio.taskelevate.com you agree to these terms. The site is provided to describe the services of
+          By using taskelevate.studio you agree to these terms. The site is provided to describe the services of
           Taskelevate Studios, a studio of <a href={siteConfig.parentBrand.url}>Taskelevate</a>.
         </p>
       </section>

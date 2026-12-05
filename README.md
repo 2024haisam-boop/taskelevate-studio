@@ -1,4 +1,4 @@
-# Taskelevate Studios — studio.taskelevate.com
+# Taskelevate Studios — www.taskelevate.studio
 
 **CRAFTING THE UNEXPECTED.**
 
@@ -48,15 +48,14 @@ node scripts/qa-matrix.mjs http://localhost:3000   # every route × the 10 viewp
 | `/` | Hero (CSS kinetic type) · Creative Engine (4 interactive modes, real WebGL in "3D") · Selected work · Services · Spatial experience (scroll-driven) · Process · Studio · Contact CTA |
 | `/work`, `/work/[slug]` | Filterable portfolio (deep link `?category=`) and statically generated case studies |
 | `/services/saas-animation` · `/services/3d-animation` · `/services/interactive-websites` · `/services/video-editing` | Each with its own signature visual, deliverables, process, FAQ, CTA, related services |
-| `/about`, `/contact` | Brand story · project inquiry form (Zod + Resend) |
+| `/about`, `/contact` | Brand story · project inquiry form (Zod validation, emailed by FormSubmit) |
 | `/privacy`, `/terms` | Accurate to what the code does — **have them legally reviewed** |
-| `/api/contact` | Inquiry endpoint: same-origin check, size cap, rate limit, validation, honeypot, idempotency |
 | `/sitemap.xml`, `/robots.txt`, `/opengraph-image` | Generated |
 
 ### Honesty rules built into the code
 - Booking buttons, social links, email links and the showreel button **render only when configured**.
-- The contact form **never fakes success**: without Resend credentials the API returns `503` and the page shows
-  an upfront notice plus any configured email/booking fallback.
+- The contact form **never fakes success**: if FormSubmit doesn't accept a brief, the visitor is told (or handed to
+  WhatsApp / their mail app when those are configured).
 - Portfolio entries marked `isExample` show an **Example** badge, an on-page notice, are `noindex`, and are left
   out of the sitemap. Testimonials, team and statistics blocks stay hidden until real content is added.
 
@@ -88,7 +87,7 @@ Headline strings use a tiny markup: `"\n"` = line break, `*word*` = violet itali
 Any page accepts `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, e.g.
 
 ```
-https://studio.taskelevate.com/services/saas-animation?utm_source=instagram&utm_medium=organic&utm_campaign=saas_creator_01
+https://www.taskelevate.studio/services/saas-animation?utm_source=instagram&utm_medium=organic&utm_campaign=saas_creator_01
 ```
 
 Values (plus landing page and referrer hostname) are kept in **sessionStorage** for the visit, survive navigation,

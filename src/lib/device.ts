@@ -5,7 +5,7 @@
 
 export type Tier = "low" | "mid" | "high";
 
-type Nav = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+type Nav = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
 
 let cached: Tier | null = null;
 
@@ -34,4 +34,12 @@ export function weakGpu(gl: WebGL2RenderingContext) {
 /** Call once a weak GPU has been detected, so every later effect sizes itself for it. */
 export function demoteTier() {
   cached = "low";
+}
+
+/** Old or slow: a low-tier device, or a connection the browser measures as 2G/3G. The home hero's WebGL scene is
+ *  skipped there — a still image of it stands in — and videos stay on their posters. */
+export function liteMode(): boolean {
+  if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+  const type = (navigator as Nav).connection?.effectiveType;
+  return deviceTier() === "low" || type === "slow-2g" || type === "2g" || type === "3g";
 }

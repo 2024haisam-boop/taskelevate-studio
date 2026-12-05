@@ -26,9 +26,9 @@ const HOLE = 0.64; // the ring's inner radius, relative to the figure's radius
 const DIST = 6;
 const SHIFT: Record<Pos, number> = { bottom: 0, left: 0.42, right: -0.42 };
 const HOLD_KEYS = [" ", "ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"];
-const STEP_MS = 1250; // one section: the warp out, the warp in, the camera settling
+const STEP_MS = 850; // one section: the warp out, the warp in, the camera settling
 const WHEEL_GAP = 220; // ms without wheel events that ends a gesture (trackpad momentum keeps one going)
-const RELEASE_MS = 300; // after the fly-through lands, a gesture still under way scrolls the page again after this
+const RELEASE_MS = 250; // after a glide lands below the hero, its gesture's momentum is held this long — then never
 const SWIPE_PX = 14;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -150,16 +150,12 @@ export function HeroStory() {
       copy?.resize(stageW, stageH);
     };
 
-    // snapshots of the blocks around the current one, between frames (not during the intro: its curtain animates on
-    // the main thread in Safari)
+    // snapshots of the blocks around the current one, between frames
     const queue: number[] = [];
     let prefetchT = 0;
     const runPrefetch = () => {
       prefetchT = 0;
-      if (html.classList.contains("preloading")) {
-        prefetchT = window.setTimeout(runPrefetch, 300);
-        return;
-      }
+      if (html.dataset.studio !== "on") return; // the GPU copy only rides along with the 3D scene (never on lite)
       makeCopy();
       if (!copy || !gpu()) return;
       const i = queue.shift();
@@ -202,7 +198,10 @@ export function HeroStory() {
           auto = null;
           holdOff();
           lastY = window.scrollY;
-          if (!stepping()) landedAt = performance.now();
+          if (!stepping()) {
+            landedAt = performance.now();
+            window.setTimeout(kick, RELEASE_MS + 20); // then the wheel listener comes off (update)
+          }
           if (queued) {
             const d = queued;
             queued = 0;
@@ -227,7 +226,7 @@ export function HeroStory() {
     const progress = () => (window.scrollY - docTop) / span();
     const stepping = () => {
       const p = progress();
-      return motion.matches && !html.classList.contains("preloading") && p >= -0.002 && p <= ZOOM_FROM + 0.004;
+      return motion.matches && p >= -0.002 && p <= ZOOM_FROM + 0.004;
     };
     const nearest = (p: number) => {
       let best = 0;
@@ -237,7 +236,7 @@ export function HeroStory() {
     const go = (dir: 1 | -1) => {
       if (auto) return;
       const from = progress(), cur = nearest(from), next = cur + dir;
-      if (next >= PHASES.length) return glide(docTop + trackH, 1900); // past the ring: the fly-through
+      if (next >= PHASES.length) return glide(docTop + trackH, 1100); // past the ring: the fly-through
       if (next < 0) return;
       // the warp between the two sections sits between q0 and q1
       const m = Math.min(cur, next), len = PHASE_AT[m + 1]! - PHASE_AT[m]!;
@@ -279,9 +278,11 @@ export function HeroStory() {
       gPeak = Math.max(gPeak, rate);
       tail = tail * 0.6 + rate * 0.4;
       if (dy !== 0) gSign = Math.sign(dy);
-      // a gesture that already moved the page is spent — once the fly-through has landed below, only briefly (its
-      // momentum doesn't carry the page past the work), then it scrolls on: a wheel spun without a pause never stalls
-      if (!auto && !stepping() && (!wheelSpent || performance.now() - landedAt > RELEASE_MS)) return;
+      // below the hero the page scrolls natively: only the momentum of the gesture that flew in is held, briefly
+      if (!auto && !stepping()) {
+        if (performance.now() - landedAt < RELEASE_MS) e.preventDefault();
+        return;
+      }
       e.preventDefault();
       if (wheelSpent) return;
       if (Math.abs(e.deltaX) > Math.abs(dy)) return;
@@ -343,7 +344,7 @@ export function HeroStory() {
       settleT = 0;
       if (auto || !stepping()) return;
       const p = progress(), to = rest(nearest(p));
-      if (Math.abs(to - p) * span() > 2) glide(docTop + to * span(), 700, sine);
+      if (Math.abs(to - p) * span() > 2) glide(docTop + to * span(), 500, sine);
     };
 
     const update = () => {
@@ -360,7 +361,9 @@ export function HeroStory() {
       lastY = y;
       const trackTop = top + y, landing = trackTop + trackH;
       docTop = trackTop;
-      wheel(Boolean(auto) || y < landing - 1 || performance.now() - wheelAt < WHEEL_GAP);
+      // the blocking wheel listener is on only while the hero is on screen (and briefly after a landing): below it
+      // the browser scrolls on its own, never waiting for this page's main thread
+      wheel(Boolean(auto) || y < landing - 1 || performance.now() - landedAt < RELEASE_MS);
       const inSteps = (y - trackTop) / total <= ZOOM_FROM + 0.004 ? "on" : "off";
       if (html.dataset.heroSteps !== inSteps) html.dataset.heroSteps = inSteps;
       // moved by something other than a step (scrollbar, find-in-page…): settle on a section once it stops
@@ -370,9 +373,12 @@ export function HeroStory() {
       }
       // anywhere between the start of the fly-through and the next section: finish the move, whichever way you went
       if (!auto && dir !== 0 && (y - trackTop) / total > ZOOM_FROM + 0.004 && y < landing - 2) {
-        if (dir > 0) glide(landing, 1900);
-        else glide(trackTop + total * (ZOOM_FROM - 0.015), 1300);
+        if (dir > 0) glide(landing, 1100);
+        else glide(trackTop + total * (ZOOM_FROM - 0.015), 900);
       }
+
+      // past the hero (it's off screen): nothing to draw or write until it comes back
+      if (y >= landing && !auto) return;
 
       // float phase: holds while you read, then moves on
       let k = 0;
@@ -381,6 +387,7 @@ export function HeroStory() {
       const f = Math.min(PHASES.length - 1, k + (k < PHASES.length - 1 ? smooth(0.55, 1, local) : 0));
       const now = Math.round(f);
       const useGpu = gpu();
+      const svgWarp = !useGpu && html.dataset.studio === "on"; // the GPU copy isn't ready yet; off/still: plain fades
       if ((stage.dataset.gl === "on") !== useGpu) stage.dataset.gl = useGpu ? "on" : "off";
 
       // per block: distance from the current phase and warp amount; snapshot what is about to play (layout reads,
@@ -430,14 +437,15 @@ export function HeroStory() {
         set(b, "opacity", op.toFixed(3));
         b.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
         domTx[i] = tx;
-        set(b, "--split", `${(w * 12).toFixed(1)}px`);
-        set(b, "--blur", `${(w * 5).toFixed(1)}px`);
-        set(b, "--sa", (w * 0.75).toFixed(3));
-        if (!useGpu) {
+        const fx = svgWarp ? w : 0; // plain fades: no colour split or blur to repaint either
+        set(b, "--split", `${(fx * 12).toFixed(1)}px`);
+        set(b, "--blur", `${(fx * 5).toFixed(1)}px`);
+        set(b, "--sa", (fx * 0.75).toFixed(3));
+        if (svgWarp) {
           warps[slot]?.setAttribute("scale", (w * 70).toFixed(1));
           noise[slot]?.setAttribute("baseFrequency", `${(0.006 + w * 0.01).toFixed(4)} ${(0.02 + w * 0.03).toFixed(4)}`);
         }
-        set(b, "filter", !useGpu && w > 0.01 ? `url(#hero-warp-${slot}) blur(var(--blur))` : "none");
+        set(b, "filter", svgWarp && w > 0.01 ? `url(#hero-warp-${slot}) blur(var(--blur))` : "none");
       });
 
       // drone camera: orbit while the copy plays, the figure on the open side; then fly through the ring
@@ -516,7 +524,7 @@ export function HeroStory() {
       const t = e.target instanceof Element ? e.target.closest("[data-skip]") : null;
       if (!t || !motion.matches) return;
       e.preventDefault();
-      if (!auto) glide(docTop + trackH, 2200);
+      if (!auto) glide(docTop + trackH, 1100);
     };
     actions.addEventListener("click", onSkip);
     update();

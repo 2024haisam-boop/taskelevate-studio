@@ -1,9 +1,10 @@
 /**
  * Site-wide configuration.
  *
- * Every optional business detail is read from environment variables so nothing
- * is invented. A value that is missing simply hides the related UI (booking
- * buttons, social links, email links). See `.env.example`.
+ * Optional business details come from environment variables so nothing is
+ * invented; the ones the studio has given us are the defaults below (an env
+ * var still overrides them). A value that is missing simply hides the related
+ * UI (booking buttons, social links). See `.env.example`.
  */
 
 function readUrl(value: string | undefined): string | null {
@@ -35,7 +36,8 @@ function readAnalyticsProvider(value: string | undefined): AnalyticsProvider {
   return value === "plausible" || value === "ga4" ? value : "none";
 }
 
-const siteUrl = (readUrl(process.env.NEXT_PUBLIC_SITE_URL) ?? "https://studio.taskelevate.com").replace(/\/$/, "");
+// the live domain (taskelevate.studio redirects to www) — canonical links, sitemap and link-preview images use it
+const siteUrl = (readUrl(process.env.NEXT_PUBLIC_SITE_URL) ?? "https://www.taskelevate.studio").replace(/\/$/, "");
 
 export const siteConfig = {
   name: "Taskelevate Studios",
@@ -54,11 +56,11 @@ export const siteConfig = {
   /** Calendly (or other) scheduling link. Book-a-call buttons render ONLY when set. */
   bookingUrl: readUrl(process.env.NEXT_PUBLIC_BOOKING_URL),
 
-  /** Public contact email. Email links render ONLY when set. */
-  contactEmail: readEmail(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
+  /** Public contact email (the studio's, given 2026-12-05). Email links render ONLY when set. */
+  contactEmail: readEmail(process.env.NEXT_PUBLIC_CONTACT_EMAIL || "support@taskelevate.com"),
 
-  /** WhatsApp number (digits). "Chat on WhatsApp" buttons render ONLY when set. */
-  whatsapp: readWhatsApp(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER),
+  /** WhatsApp number in digits (the studio's, given 2026-12-05). WhatsApp buttons render ONLY when set. */
+  whatsapp: readWhatsApp(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "+447435577544"),
 
   /** Social profiles. Each link renders ONLY when its URL is set. */
   social: {

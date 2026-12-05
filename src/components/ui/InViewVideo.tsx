@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { liteMode } from "@/lib/device";
 import { cn } from "@/lib/utils/cn";
 
 interface Props {
@@ -16,7 +17,8 @@ interface Props {
 
 /**
  * Muted looping video that loads only when it approaches the viewport and plays only while visible.
- * Reduced motion → stays on its poster. Never more than what's on screen is decoding.
+ * Reduced motion, or an old / slow device (liteMode) → stays on its poster. Never more than what's on screen is
+ * decoding.
  * The poster isn't in the markup either (a `poster` attribute downloads at once, wherever the card is): it is set
  * once the card is within a couple of screens, so on a slow connection the first bytes go to what's on screen.
  */
@@ -41,7 +43,7 @@ export function InViewVideo({ src, poster, className, hoverOnly = false, rootMar
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || liteMode();
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const hoverMode = hoverOnly && fine;
     let visible = false;

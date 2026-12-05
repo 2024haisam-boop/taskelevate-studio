@@ -690,3 +690,43 @@ brand only; testimonials will come from the partner team's real clients.
   links keep UTM.
 - **Still needed:** Resend key (above), WhatsApp number, booking link, real testimonials, price inclusions/turnaround/
   revisions/payment terms, confirmation of the 4 price scopes.
+
+### 2026-12-04 — light, fast hero + FormSubmit (client: "not scrollable after See the work", "very slow", "old phones")
+- **Scroll lock after "See the work" (live site):** could not be reproduced with synthetic wheel events (they scroll), but
+  the hero kept its *blocking* wheel listener attached while a gesture continued below the hero, so every scroll event
+  waited on a main thread busy with the 3D layer — on a real trackpad that reads as "stuck". Now the listener is on
+  only while the hero is on screen (+250 ms after a landing, to hold the fly-in's momentum), then the browser scrolls
+  on its own. HeroStory also skips all frame work once the hero is off screen.
+- **Client decisions (asked):** loader removed; 6 steps kept on phones and desktop but faster; old/slow phones get a
+  still image instead of 3D. Steps 1250 → 850 ms; into the work 1.9–2.2 s → 1.1 s; back to the ring 1.3 → 0.9 s.
+- **No loading screen:** Preloader + its CSS timeline + head-script `intro/preloading` removed. The hero shows the
+  offer at first paint over a gradient of the scene's colours (`.hero-stage::before`), which crossfades to the 3D
+  scene when StudioCanvas announces `on`.
+- **StudioCanvas:** starts on idle, only on a page with a `data-figure` anchor (inner pages: no WebGL context at all;
+  client-side nav home starts it via rescan). Past the hero the ink fades in ~0.5 s and the loop parks (0 draws while
+  scrolling the rest of the page; it was ~1,400 draws/s for ~4 s after leaving the hero). Desktop DPR cap 1.75 → 1.5.
+  Logo for the bead figure via `/_next/image` (AVIF/WebP) instead of the 59 KB PNG.
+- **Lite mode** (`liteMode()` in lib/device: low tier / Save-Data / effectiveType 2g-3g; plus an entry-level GPU found
+  after creating the context, which is then released): `html[data-studio="still"]` → still of the scene
+  (`public/media/hero-still-phone.webp` 35 KB, `hero-still.webp` 52 KB — captured from our own WebGL render, only
+  downloaded in this state), no GPU text copy, plain fades instead of SVG warp filters, videos stay on posters.
+- **Form → FormSubmit** (client: "skip Resend"): `lib/forms/formsubmit.ts` posts form-encoded to
+  `formsubmit.co/ajax/taskelevate@gmail.com` from the browser (fields + `_subject`, `_replyto`, `_template=table`,
+  `_url`); the activation reply counts as delivered (FormSubmit holds submissions until activated). Removed: the API
+  route, Resend, server-only, rate limiter, Upstash, delivery/email libs, the "unavailable" notice. Privacy page names
+  FormSubmit. Honeypot + 2.5 s trap stay client-side. **Client must activate once** (DEPLOYMENT §4).
+- **Verified (local prod build):** `npm run check` clean (0 warnings). form.mjs (FormSubmit answered in-browser via CDP
+  Fetch — nothing sent): all fields + Reply-To to taskelevate@gmail.com, activation reply → thank-you, a 500 → honest
+  error; laptop + phone. hero.mjs laptop + phone all good; See-the-work then scroll: scrolls. 3D layer: 0 draws below
+  the hero, 0 contexts on a service page, 1 GB phone → still + no context + videos paused, capable phone → 3D, still
+  never downloaded. Overflow 99/99. Slow 3G phone: offer visible 5.7 s → 3.3 s (first paint), load 9.7 → 8.0 s, long
+  tasks 4 (289 ms) → 1 (64 ms), 610 → 584 KB.
+- **Contact details + domain (2026-12-05, client):** WhatsApp **+447435577544** and contact email
+  **support@taskelevate.com** are now the defaults in `site-config.ts` (env still overrides) — WhatsApp buttons, the
+  phone bar, the form's fallback and email links are live. Found while checking: every page's canonical, og:url,
+  og:image, sitemap and robots pointed at `studio.taskelevate.com`, which doesn't resolve (link previews in DMs had no
+  image; Google got a dead canonical). Default site URL → `https://www.taskelevate.studio` (apex redirects to www);
+  privacy/terms/README/PLAN/DEPLOYMENT updated. If `NEXT_PUBLIC_SITE_URL` is set in Vercel to the old domain it would
+  override this — checked on the live site after deploy. form.mjs: with WhatsApp set, a failed send hands the brief
+  to wa.me (checked) instead of an error. Re-verified: check clean, forms laptop + phone, hero laptop + phone,
+  overflow 99/99.

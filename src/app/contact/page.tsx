@@ -6,7 +6,6 @@ import { BookingLink } from "@/components/ui/BookingLink";
 import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
 import { formatPrice, getService } from "@/data/services";
 import { PageHero } from "@/components/ui/PageHero";
-import { isDeliveryConfigured } from "@/lib/forms/delivery";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -25,7 +24,6 @@ const steps = [
 const from = (slug: Parameters<typeof getService>[0]) => formatPrice(getService(slug).price.from);
 
 export default function ContactPage() {
-  const deliveryAvailable = isDeliveryConfigured();
   return (
     <>
       <PageHero
@@ -71,7 +69,7 @@ export default function ContactPage() {
             </div>
           </aside>
           <div className="order-1 lg:order-2 lg:col-span-8">
-            <ProjectInquiryForm deliveryAvailable={deliveryAvailable} contactEmail={siteConfig.contactEmail} />
+            <ProjectInquiryForm contactEmail={siteConfig.contactEmail} />
           </div>
         </div>
       </section>

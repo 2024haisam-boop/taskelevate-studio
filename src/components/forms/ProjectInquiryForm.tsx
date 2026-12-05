@@ -9,13 +9,12 @@ import { getServiceByInquiryParam, inquiryServices, type InquiryService } from "
 import { whatsappHref } from "@/data/site-config";
 import { readAttribution } from "@/lib/analytics/attribution";
 import { track } from "@/lib/analytics/track";
+import { sendInquiry } from "@/lib/forms/formsubmit";
 import { budgetOptions, inquirySchema, timelineOptions, type InquiryInput, type InquiryValues } from "@/lib/forms/inquiry-schema";
 import { cn } from "@/lib/utils/cn";
 import { BookingLink } from "@/components/ui/BookingLink";
 
 interface Props {
-  /** Server-side: are the email env vars configured? */
-  deliveryAvailable: boolean;
   contactEmail: string | null;
   /** "compact": name, email, WhatsApp and a message, for the bottom of a service page */
   variant?: "full" | "compact";
@@ -28,9 +27,9 @@ type Status =
   | { kind: "idle" }
   | { kind: "submitting" }
   | { kind: "success"; name: string; email: string }
-  /** email delivery isn't set up: the visitor's brief, ready to send through their own WhatsApp or mail app */
+  /** the brief couldn't be emailed: it's ready to send through the visitor's own WhatsApp or mail app instead */
   | { kind: "handoff"; name: string; channel: Channel; href: string }
-  | { kind: "error"; message: string; unavailable?: boolean };
+  | { kind: "error"; message: string };
 
 /** The brief as a plain message, for the WhatsApp / email hand-off. */
 function composeBrief(v: InquiryValues) {
@@ -46,7 +45,7 @@ function composeBrief(v: InquiryValues) {
   return ["Hi Taskelevate Studios, I'd like a quote.", "", ...fields, "", v.message].join("\n");
 }
 
-/** Where a brief goes when email delivery isn't configured: WhatsApp first, then the visitor's mail app. */
+/** Where a brief goes when it couldn't be emailed: WhatsApp first, then the visitor's mail app. */
 function handoffFor(v: InquiryValues, contactEmail: string | null): { channel: Channel; href: string } | null {
   const text = composeBrief(v);
   const wa = whatsappHref(text);
@@ -56,22 +55,18 @@ function handoffFor(v: InquiryValues, contactEmail: string | null): { channel: C
 }
 
 /** Project inquiry form (brief §20). */
-export function ProjectInquiryForm({ deliveryAvailable, contactEmail, variant = "full", service }: Props) {
+export function ProjectInquiryForm({ contactEmail, variant = "full", service }: Props) {
   const compact = variant === "compact";
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const startedAt = useRef<number>(0);
-  const idempotencyKey = useRef<string>("");
   const started = useRef(false);
   const successRef = useRef<HTMLHeadingElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
-  // without email delivery the form still works: it hands the brief to WhatsApp or the visitor's mail app
-  const fallback: Channel | null = deliveryAvailable ? null : whatsappHref("") ? "whatsapp" : contactEmail ? "email" : null;
 
   const {
     register,
     handleSubmit,
     setValue,
-    setError,
     formState: { errors, isSubmitting },
   } = useForm<InquiryInput, unknown, InquiryValues>({
     resolver: zodResolver(inquirySchema),
@@ -81,7 +76,6 @@ export function ProjectInquiryForm({ deliveryAvailable, contactEmail, variant = 
 
   useEffect(() => {
     startedAt.current = Date.now();
-    idempotencyKey.current = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     if (service) return;
     // Pre-select the service when arriving from a service page (?service=<slug>)
     const param = new URLSearchParams(window.location.search).get("service");
@@ -113,56 +107,28 @@ export function ProjectInquiryForm({ deliveryAvailable, contactEmail, variant = 
 
   const onSubmit = async (values: InquiryValues) => {
     if (status.kind === "submitting") return;
-    if (!deliveryAvailable) {
-      if (!handOff(values)) setStatus({ kind: "error", unavailable: true, message: "Online inquiries can't be delivered right now, so nothing was sent." });
+    const first = values.name.split(" ")[0] ?? values.name;
+    // spam traps: the hidden field filled in, or sent faster than a person can type — thanked, nothing sent
+    const honeypot = (document.getElementById("inquiry-website") as HTMLInputElement | null)?.value ?? "";
+    if (honeypot.trim() || (startedAt.current && Date.now() - startedAt.current < 2500)) {
+      setStatus({ kind: "success", name: first, email: values.email });
       return;
     }
     setStatus({ kind: "submitting" });
-    const honeypot = (document.getElementById("inquiry-website") as HTMLInputElement | null)?.value ?? "";
+    let sent = false;
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...values,
-          website: honeypot,
-          startedAt: startedAt.current || undefined,
-          idempotencyKey: idempotencyKey.current,
-          pagePath: window.location.pathname,
-          attribution: readAttribution(),
-        }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        code?: string;
-        message?: string;
-        fieldErrors?: Partial<Record<keyof InquiryValues, string[]>>;
-      };
-
-      if (res.ok && data.ok) {
-        track("project_inquiry_submitted", { service: values.service, budget: values.budget || "unspecified", channel: "form" });
-        setStatus({ kind: "success", name: values.name.split(" ")[0] ?? values.name, email: values.email });
-        return;
-      }
-      if (res.status === 422 && data.fieldErrors) {
-        for (const [field, msgs] of Object.entries(data.fieldErrors)) {
-          if (msgs?.[0]) setError(field as keyof InquiryValues, { message: msgs[0] });
-        }
-        setStatus({ kind: "idle" });
-        return;
-      }
-      if (data.code === "delivery_unavailable" && handOff(values)) return;
-      setStatus({
-        kind: "error",
-        unavailable: data.code === "delivery_unavailable",
-        message:
-          data.code === "delivery_unavailable"
-            ? "Online inquiries can't be delivered right now, so nothing was sent."
-            : data.message ?? "Something went wrong while sending. Please try again.",
-      });
+      sent = await sendInquiry(values, readAttribution());
     } catch {
-      setStatus({ kind: "error", message: "We couldn't reach the server. Please check your connection and try again." });
+      sent = false; // offline, or FormSubmit unreachable
     }
+    if (sent) {
+      track("project_inquiry_submitted", { service: values.service, budget: values.budget || "unspecified", channel: "form" });
+      setStatus({ kind: "success", name: first, email: values.email });
+      return;
+    }
+    // never pretend: hand the brief to WhatsApp / the mail app when there is one, or say it wasn't sent
+    if (handOff(values)) return;
+    setStatus({ kind: "error", message: "Your brief couldn't be sent just now — please check your connection and try again." });
   };
 
   const card = cn("glass glass-strong rounded-[28px]", compact ? "p-5 sm:p-7" : "p-5 sm:p-7 md:p-10");
@@ -210,7 +176,6 @@ export function ProjectInquiryForm({ deliveryAvailable, contactEmail, variant = 
   }
 
   const submitting = status.kind === "submitting" || isSubmitting;
-  const deadEnd = !deliveryAvailable && !fallback;
 
   return (
     <form
@@ -218,19 +183,7 @@ export function ProjectInquiryForm({ deliveryAvailable, contactEmail, variant = 
       onSubmit={(e) => void handleSubmit(onSubmit)(e)}
       onFocusCapture={markStarted}
       className={card}
-      aria-describedby={deadEnd ? "delivery-notice" : undefined}
     >
-      {deadEnd && (
-        <div id="delivery-notice" role="note" className="mb-8 flex gap-3 rounded-2xl border border-amber-300/25 bg-amber-300/[0.06] p-4 text-[0.9rem] leading-relaxed text-fg-2">
-          <AlertCircle className="mt-0.5 size-5 shrink-0 text-amber-200" aria-hidden="true" />
-          <div>
-            <p className="font-medium text-fg">Online inquiries are temporarily unavailable.</p>
-            <p className="mt-1">The form can&apos;t deliver messages yet. Please check back soon.</p>
-            <BookingLink location="contact_unavailable" size="md" className="mt-3" />
-          </div>
-        </div>
-      )}
-
       {/* Honeypot — hidden from people and assistive tech */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor="inquiry-website">Website</label>
@@ -312,16 +265,12 @@ export function ProjectInquiryForm({ deliveryAvailable, contactEmail, variant = 
           <AlertCircle className="mt-0.5 size-5 shrink-0 text-red-300" aria-hidden="true" />
           <div>
             <p className="font-medium text-fg">{status.message}</p>
-            {(status.unavailable || contactEmail) && (
+            {contactEmail && (
               <p className="mt-1">
-                {contactEmail ? (
-                  <a className="inline-flex items-center gap-1.5 text-fg underline underline-offset-4" href={`mailto:${contactEmail}`}>
-                    <Mail className="size-3.5" aria-hidden="true" />
-                    Email {contactEmail}
-                  </a>
-                ) : (
-                  "Please try again later."
-                )}
+                <a className="inline-flex items-center gap-1.5 text-fg underline underline-offset-4" href={`mailto:${contactEmail}`}>
+                  <Mail className="size-3.5" aria-hidden="true" />
+                  Email {contactEmail}
+                </a>
               </p>
             )}
             <BookingLink location="contact_error" size="md" className="mt-3" />
@@ -331,14 +280,14 @@ export function ProjectInquiryForm({ deliveryAvailable, contactEmail, variant = 
 
       <div className={cn("flex flex-col-reverse items-stretch gap-5 border-t border-line sm:flex-row sm:items-center sm:justify-between", compact ? "mt-7 pt-6" : "mt-10 pt-8")}>
         <p className="text-[0.8rem] leading-relaxed text-fg-3">
-          {fallback === "whatsapp" ? "Opens WhatsApp with your brief filled in. " : fallback === "email" ? "Opens your email app with your brief filled in. " : "Fixed quote, no obligation. "}
+          Fixed quote, no obligation. 
           See our{" "}
           <a href="/privacy" className="text-fg-2 underline underline-offset-4 hover:text-fg">
             privacy policy
           </a>
           .
         </p>
-        <button type="submit" disabled={submitting || deadEnd} className="btn btn-accent btn-lg min-w-[220px] disabled:cursor-not-allowed disabled:opacity-60">
+        <button type="submit" disabled={submitting} className="btn btn-accent btn-lg min-w-[220px] disabled:cursor-not-allowed disabled:opacity-60">
           {submitting ? (
             <>
               <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
@@ -346,8 +295,7 @@ export function ProjectInquiryForm({ deliveryAvailable, contactEmail, variant = 
             </>
           ) : (
             <>
-              {fallback === "whatsapp" && <MessageCircle className="size-4" aria-hidden="true" />}
-              {fallback === "whatsapp" ? "Send on WhatsApp" : "Get my quote"}
+              Get my quote
               <ArrowRight className="btn-arrow size-4" aria-hidden="true" />
             </>
           )}

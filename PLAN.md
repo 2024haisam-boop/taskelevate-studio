@@ -10,7 +10,7 @@
 | | |
 |---|---|
 | Company | **Taskelevate Studios** (parent brand: Taskelevate — https://taskelevate.com) |
-| Site | https://studio.taskelevate.com (Vercel) |
+| Site | https://www.taskelevate.studio (Vercel) |
 | Tagline | **CRAFTING THE UNEXPECTED.** |
 | Services | SaaS animation · 3D/Blender product animation · Interactive 3D websites · Video editing |
 | Goal | Convert qualified visitors (many from Instagram creator accounts) into inquiries & booked calls |
@@ -29,7 +29,6 @@
 | motion | 14.x | React presence/layout animation (work filters, form states) |
 | lucide-react | 1.x | Icons |
 | zod / react-hook-form / @hookform/resolvers | 4 / 7 / 6 | Shared client+server validation |
-| resend | 6.x | Transactional email for inquiries |
 | eslint + eslint-config-next | 9.39 / 16.4 | ESLint 10 not yet supported by react plugins |
 
 ## 3. Architecture
@@ -50,7 +49,6 @@ taskelevate studio/
     │   ├── services/<4 slugs>/         service pages
     │   ├── about/  contact/            pages
     │   ├── privacy/  terms/            legal (template — needs legal review)
-    │   ├── api/contact/route.ts        inquiry endpoint (Zod + honeypot + rate limit + Resend)
     │   ├── opengraph-image.tsx         generated social preview
     │   ├── robots.ts  sitemap.ts  icon.png  apple-icon.png
     ├── components/
@@ -65,7 +63,7 @@ taskelevate studio/
     │   ├── analytics/ AttributionCapture, AnalyticsProvider, ConsentBanner, TrackView
     │   └── ui/       SectionHeading, Reveal, RevealText, AnimatedButton, Container, Label
     ├── data/         projects.ts, services.ts, navigation.ts, site-config.ts
-    ├── lib/          animations/, analytics/, forms/ (schema, rate-limit, email), utils/
+    ├── lib/          animations/, analytics/, forms/ (schema, formsubmit), utils/
     └── hooks/        useReducedMotion, useMediaQuery, useInView
 ```
 
@@ -92,11 +90,11 @@ taskelevate studio/
 7. **Attribution in `sessionStorage`** (UTM params + landing path, first-touch per session, no cookies, no PII).
 8. **Analytics provider-agnostic `track()`**: `none` (default, dev console), `plausible` (cookie-less), `ga4`
    (loads only after consent banner acceptance).
-9. **Contact delivery**: Resend via server route; inquiries go to taskelevate@gmail.com by default (sender defaults to
-   Resend's `onboarding@resend.dev`, so the Resend account must be that Gmail). No `RESEND_API_KEY` → API returns 503
-   `delivery_unavailable` and the page shows an upfront notice + email/booking fallbacks when configured. Never
-   fakes success.
-10. **Rate limiting**: in-memory sliding window by default; Upstash Redis REST if `UPSTASH_*` env vars set.
+9. **Contact delivery** (2026-12-04, client choice): FormSubmit — the browser posts the brief to
+   `formsubmit.co/ajax/<inbox>` (form-encoded, no preflight); it emails taskelevate@gmail.com. No server route, no
+   keys. Activation once (first submission → "Activate Form" email; submissions are held until then). Honeypot + a
+   2.5 s typing trap client-side. A refused/failed send is never shown as success (WhatsApp / mail hand-off if set).
+10. **Rate limiting**: none of our own since the server route went (FormSubmit filters bots itself).
 11. **Faux-italic emphasis**: Space Grotesk has no italic; we use synthesized oblique (`font-synthesis: style`).
 13. **Startup JS diet (measured with Lighthouse):** three.js is prefetched only after the visitor's first interaction;
     GSAP + ScrollTrigger load on demand via `lib/animations/useLazyGsap.ts` when their section is within one viewport;
@@ -135,8 +133,8 @@ taskelevate studio/
     → a way to ask, right there. Mission line: "People don't buy what they don't understand — we make products
     understood and wanted." Starting prices (from the studio, `services.ts → price`): SaaS $350 (30-second animation),
     3D $350, interactive website $1,447, video editing $50 — always shown WITH their scope. Contact: WhatsApp
-    (`NEXT_PUBLIC_WHATSAPP_NUMBER`), booking link, email form; without Resend the form hands the brief to WhatsApp /
-    the mail app instead of a dead end. Brand only (no people). Testimonials: real quotes from clients of the partner
+    (`NEXT_PUBLIC_WHATSAPP_NUMBER`), booking link, email form (FormSubmit, decision 9); a brief that can't be sent is
+    handed to WhatsApp / the mail app instead of a dead end. Brand only (no people). Testimonials: real quotes from clients of the partner
     production team, supplied by the studio, headed "From clients of our production team" (`data/testimonials.ts`).
     Service pages are standalone sales pages (send in DMs/ads; short links `/saas` `/3d` `/web` `/video` `/quote`) with
     their own link-preview images. The 6-step hero stays, with a quote button on every step, the step's service +
@@ -145,6 +143,14 @@ taskelevate studio/
     2026-10-22** because iCloud Drive (Desktop sync + Optimize Mac Storage, disk 92% full) offloaded the files and the
     dev server hung reading cloud placeholders. Package name `taskelevate-studios`. `turbopack.root` /
     `outputFileTracingRoot` stay pinned to the project folder.
+28. **Light hero (2026-12-04, client: "fast on slow wifi, old low-RAM phones, super smooth").** No loading screen (the
+    offer shows at first paint over the scene's colours, `.hero-stage::before`); the 6 steps stay on phones and desktop
+    but faster (850 ms a step, 1.1 s into the work); the hero's wheel listener comes off as soon as the hero is left.
+    StudioCanvas starts on idle and only on a page with a figure, parks (no frames) once the hero is off screen, and
+    on old / slow devices (`liteMode()`: low tier, Save-Data, 2G/3G, entry-level GPU) never creates a context —
+    `html[data-studio="still"]` shows a still of the scene instead (35 KB phone / 52 KB desktop, our own render) and
+    videos stay on posters. The logo for the bead figure comes through the image optimizer (AVIF/WebP, not the PNG).
+
 
 ## 5. Design tokens (from brief §05 — implemented in `src/app/globals.css`)
 
@@ -182,15 +188,10 @@ All exact headline/body copy is in `docs/BRIEF.md` §08–§20. Content data fil
 
 | Var | Purpose | Required |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Canonical origin (`https://studio.taskelevate.com`) | yes (has default) |
-| `RESEND_API_KEY` | Email delivery (the only one the form needs) | for form delivery |
-| `CONTACT_TO_EMAIL` | Inbox receiving inquiries (default `taskelevate@gmail.com`) | optional |
-| `CONTACT_FROM_EMAIL` | Sender (default `onboarding@resend.dev` — Resend account must be taskelevate@gmail.com; later `Studio <studio@taskelevate.com>` on a verified domain) | optional |
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin (`https://www.taskelevate.studio`) | yes (has default) |
 | `NEXT_PUBLIC_BOOKING_URL` | Real Calendly link — Book-a-call buttons hidden when absent | optional |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Public email shown in footer/fallbacks | optional |
 | `NEXT_PUBLIC_INSTAGRAM_URL` / `NEXT_PUBLIC_LINKEDIN_URL` | Footer social links | optional |
 | `NEXT_PUBLIC_SHOWREEL_URL` / `_PATH` / `_POSTER` | Hero "Watch Reel" (hidden until set) | optional |
 | `NEXT_PUBLIC_ANALYTICS_PROVIDER` | `none` \| `plausible` \| `ga4` | optional |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` / `NEXT_PUBLIC_GA4_ID` | Analytics IDs | optional |
-| `CONTACT_RATE_LIMIT_MAX` / `CONTACT_RATE_LIMIT_WINDOW_SECONDS` | Rate limit tuning | optional |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Distributed rate limiting | optional (recommended in prod) |

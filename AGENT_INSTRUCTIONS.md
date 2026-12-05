@@ -53,7 +53,11 @@
 - **Never create dead CTAs.** Every button/link must have a genuine destination.
   Booking button only renders when `NEXT_PUBLIC_BOOKING_URL` is configured.
   Social links only render when their URLs are configured.
-- **Never pretend the contact form succeeded** when email delivery isn't configured.
+- **Never pretend the contact form succeeded** when FormSubmit didn't accept the brief (`lib/forms/formsubmit.ts`).
+- **Keep the home hero light** (client, 2026-12-04: "fast on slow wifi, old low-RAM phones"): no loading screen; the
+  3D layer (StudioCanvas) runs only while the hero is on screen and never starts on pages without a figure; old /
+  slow devices (`liteMode()` in `lib/device.ts`) get the still (`public/media/hero-still*.webp`) and video posters.
+  The hero's wheel listener must never block scrolling below the hero. QA: `scripts/qa/hero.mjs`, `form.mjs`.
 - **Project location: `~/Developer/taskelevate-studio`** (moved here on 2026-10-22).
   Keep it OUT of iCloud-synced folders (Desktop/Documents): macOS "Optimize Mac Storage"
   offloaded the files to iCloud and the dev server hung reading them. The old copy at

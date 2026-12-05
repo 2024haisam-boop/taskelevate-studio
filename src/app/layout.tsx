@@ -5,7 +5,6 @@ import { siteConfig } from "@/data/site-config";
 import { MobileCtaBar } from "@/components/layout/MobileCtaBar";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { Preloader } from "@/components/landing/Preloader";
 import { RevealObserver } from "@/components/ui/RevealObserver";
 import { StudioCanvas } from "@/components/studio/StudioCanvas";
 import { ScrubReveal } from "@/components/ui/ScrubReveal";
@@ -104,13 +103,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <head>
-        {/* Before first paint: enables JS-only animation states (content stays visible without JS) and, on a hard
-            load of the home page, starts the landing intro — `preloading` (scroll lock, hero held) is released when
-            the curtain is up. Reduced motion never gets the intro. */}
+        {/* Before first paint: enables JS-only animation states (content stays visible without JS). No loading
+            screen: the page shows the moment it arrives. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){var d=document.documentElement;d.classList.add('js');try{if(location.pathname==='/'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scrollY<10){d.classList.add('intro','preloading');setTimeout(function(){d.classList.remove('preloading')},2250)}}catch(e){}})()",
+              "document.documentElement.classList.add('js')",
           }}
         />
       </head>
@@ -121,8 +119,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           Skip to content
         </a>
-        {/* Landing intro — rendered for every route but only shown with html.intro (hard load of "/") */}
-        <Preloader />
         <Navbar />
         {/* The page sits on a sheet with rounded bottom corners that lifts off the footer waiting underneath. */}
         <main id="main-content" tabIndex={-1} className="site-sheet outline-none">
